@@ -13,7 +13,7 @@ const _tabs = [
   _Tab(Icons.home_rounded, 'Home'),
   _Tab(Icons.history_rounded, 'History'),
   _Tab(Icons.menu_book_rounded, 'Library'),
-  _Tab(Icons.place_rounded, 'Help'),
+  _Tab(Icons.settings_rounded, 'Settings'),
 ];
 
 /// Floating pill bar with a raised round scan button in the middle.

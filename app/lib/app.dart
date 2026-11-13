@@ -63,7 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/help', builder: (_, _) => const NearbyScreen()),
+              GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
             ],
           ),
         ],
@@ -95,7 +95,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             PlaceScreen(placeId: int.parse(state.pathParameters['id']!)),
       ),
-      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/help', builder: (_, _) => const NearbyScreen()),
       GoRoute(path: '/organisations', builder: (_, _) => const OrganisationsScreen()),
     ],
   );

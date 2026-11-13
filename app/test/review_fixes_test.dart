@@ -46,7 +46,7 @@ void main() {
     });
   }
 
-  testWidgets('tool labels are never cut off at large text on a small phone', (tester) async {
+  testWidgets('home labels are never cut off at large text on a small phone', (tester) async {
     tester.view.physicalSize = const Size(320, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -54,7 +54,8 @@ void main() {
       data: MediaQueryData(size: Size(320, 900), textScaler: TextScaler.linear(2)),
       child: HomeScreen(),
     ));
-    for (final label in ['Check a plant', 'Library', 'Nearby help']) {
+    for (final label in ['Scan now', 'Cassava', 'Maize']) {
+      await tester.scrollUntilVisible(find.text(label), 200, scrollable: find.byType(Scrollable).first);
       final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
       expect(paragraph.didExceedMaxLines, isFalse, reason: label);
     }
@@ -63,7 +64,7 @@ void main() {
 
   testWidgets('every bottom bar tab shows its name', (tester) async {
     await pumpApp(tester, Scaffold(bottomNavigationBar: PlatNavBar(currentIndex: 0, onSelect: (_) {}, onScan: () {})));
-    for (final label in ['Home', 'History', 'Library', 'Help']) {
+    for (final label in ['Home', 'History', 'Library', 'Settings']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
   });
