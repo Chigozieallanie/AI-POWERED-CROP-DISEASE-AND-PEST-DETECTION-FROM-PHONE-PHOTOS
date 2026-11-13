@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/spot_overlay.dart';
+import '../widgets/step_icons.dart';
 
 /// Result of one plant check, top to bottom: the photos with the problem marked,
 /// which crop was found, what was found, what to do now and where to get help.
@@ -31,8 +32,31 @@ class ResultScreen extends ConsumerWidget {
     final advice = top == null ? null : content.advice(top.classId);
     final referral = topProblem?.referralType ?? PlaceType.extensionOffice;
 
+    // One main action and one secondary, fixed at the bottom so they are always in reach.
+    final (primary, secondary) = switch (scan.state) {
+      VerdictState.problemFound || VerdictState.weakEvidence => (
+          (Icons.place_rounded, referral.action, () => context.push('/nearby/${referral.code}')),
+          top == null
+              ? null
+              : (Icons.menu_book_rounded, 'Full advice', () => context.push('/advice/${top.classId}')),
+        ),
+      VerdictState.healthy => (
+          (Icons.document_scanner_rounded, 'Check another plant', () => context.push('/capture')),
+          (Icons.home_rounded, 'Home', () => context.go('/home')),
+        ),
+      VerdictState.notSure => (
+          (Icons.add_a_photo_rounded, 'Retake photos', () => context.push('/capture')),
+          (
+            Icons.place_rounded,
+            'Find help',
+            () => context.push('/nearby/${PlaceType.extensionOffice.code}'),
+          ),
+        ),
+    };
+
     return Scaffold(
       appBar: AppBar(title: Text('${scan.crop.label} result')),
+      bottomNavigationBar: _ActionBar(key: const Key('result-actions'), primary: primary, secondary: secondary),
       body: Column(children: [
         const DemoBanner(),
         Expanded(
@@ -82,37 +106,16 @@ class ResultScreen extends ConsumerWidget {
                       )
                     else
                       _AdviceTabs(advice: advice),
-                    const SizedBox(height: 12),
-                    const _Note(
-                      icon: Icons.medication_rounded,
-                      text: 'Medicine: Ask a certified dealer for an approved product for this problem, '
-                          'and follow the label exactly.',
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () => context.push('/nearby/${referral.code}'),
-                        icon: const Icon(Icons.place_rounded),
-                        label: Text(referral.action),
+                    const SizedBox(height: 16),
+                    const _MedicineCard(key: Key('medicine-card')),
+                    if (scan.state == VerdictState.weakEvidence) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push('/capture'),
+                        icon: const Icon(Icons.add_a_photo_outlined),
+                        label: const Text('Add more leaves'),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      if (top != null)
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => context.push('/advice/${top.classId}'),
-                            child: const Text('Full advice'),
-                          ),
-                        ),
-                      if (scan.state == VerdictState.weakEvidence) ...[
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: OutlinedButton(onPressed: () => context.push('/capture'), child: const Text('Add more leaves')),
-                        ),
-                      ],
-                    ]),
+                    ],
                   ],
                 VerdictState.healthy => [
                     Card(
@@ -122,8 +125,6 @@ class ResultScreen extends ConsumerWidget {
                         subtitle: Text('Based on ${scan.acceptedLeaves} leaves. Keep checking your plants regularly.'),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    FilledButton(onPressed: () => context.go('/home'), child: const Text('Check another plant')),
                   ],
                 VerdictState.notSure => [
                     Card(
@@ -141,14 +142,7 @@ class ResultScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Wrap(spacing: 8, runSpacing: 8, children: [
-                      FilledButton(onPressed: () => context.push('/capture'), child: const Text('Retake photos')),
-                      OutlinedButton(
-                        onPressed: () => context.push('/nearby/${PlaceType.extensionOffice.code}'),
-                        child: const Text('Find help'),
-                      ),
-                      const SupportCallButton(),
-                    ]),
+                    const SupportCallButton(),
                   ],
               },
               const SizedBox(height: 20),
@@ -372,14 +366,35 @@ class _AdviceTabsState extends State<_AdviceTabs> {
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                CircleAvatar(
-                  key: Key('step-${i + 1}'),
-                  radius: 16,
-                  backgroundColor: accent.withValues(alpha: 0.15),
-                  child: Text('${i + 1}', style: TextStyle(color: accent, fontWeight: FontWeight.w800)),
+                Stack(clipBehavior: Clip.none, children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: accent.withValues(alpha: 0.14),
+                    child: Icon(stepIcon(current.$3[i]), color: accent, size: 26),
+                  ),
+                  Positioned(
+                    left: -4,
+                    top: -4,
+                    child: CircleAvatar(
+                      key: Key('step-${i + 1}'),
+                      radius: 11,
+                      backgroundColor: accent,
+                      child: Text('${i + 1}',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          )),
+                    ),
+                  ),
+                ]),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(current.$3[i], style: const TextStyle(fontSize: 16, height: 1.4)),
+                  ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(child: Padding(padding: const EdgeInsets.only(top: 5), child: Text(current.$3[i]))),
               ]),
             ),
           ),
@@ -388,6 +403,87 @@ class _AdviceTabsState extends State<_AdviceTabs> {
         Text('Not yet checked by an agronomist',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
     ]);
+  }
+}
+
+/// Medicine as three symbols with two words each, instead of a sentence.
+class _MedicineCard extends StatelessWidget {
+  const _MedicineCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = accentText(Theme.of(context));
+    Widget tile(IconData icon, String words) => Expanded(
+          child: Column(children: [
+            CircleAvatar(
+              radius: 26,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              child: Icon(icon, color: accent, size: 28),
+            ),
+            const SizedBox(height: 6),
+            Text(words, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+          ]),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+      decoration: BoxDecoration(
+        color: BrandColors.leafLight.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 12),
+          child: Text('Medicine', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        ),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          tile(Icons.medication_rounded, 'Approved medicine'),
+          tile(Icons.storefront_rounded, 'From a dealer'),
+          tile(Icons.menu_book_rounded, 'Read the label'),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// Main and secondary actions side by side, fixed above the system bar.
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({super.key, required this.primary, this.secondary});
+  final (IconData, String, VoidCallback) primary;
+  final (IconData, String, VoidCallback)? secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    final second = secondary;
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 8,
+      shadowColor: Colors.black26,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        child: Row(children: [
+          Expanded(
+            flex: 3,
+            child: FilledButton.icon(
+              onPressed: primary.$3,
+              icon: Icon(primary.$1),
+              label: Text(primary.$2, maxLines: 2, textAlign: TextAlign.center),
+            ),
+          ),
+          if (second != null) ...[
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 2,
+              child: OutlinedButton.icon(
+                onPressed: second.$3,
+                icon: Icon(second.$1),
+                label: Text(second.$2, maxLines: 2, textAlign: TextAlign.center),
+              ),
+            ),
+          ],
+        ]),
+      ),
+    );
   }
 }
 

@@ -142,8 +142,7 @@ void main() {
     await tester.tap(find.text('Prevention'));
     await settle(tester);
     expect(find.text('Plant tolerant varieties.'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Find an extension office'), 300, scrollable: scroll);
-    expect(find.textContaining('Ask a certified dealer'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('medicine-card')), 300, scrollable: scroll);
     expect(find.text('Not yet checked by an agronomist'), findsOneWidget);
   });
 
@@ -151,5 +150,37 @@ void main() {
     await _open(tester, _result(problem: true), demoContent: true);
     expect(find.byType(DemoBanner), findsOneWidget); // Present in the tree...
     expect(find.textContaining('Demo'), findsNothing); // ...but silent unless the demo engine runs.
+  });
+
+  testWidgets('help buttons are fixed at the bottom, side by side, without scrolling', (tester) async {
+    await _open(tester, _result(problem: true));
+    final bar = find.byKey(const Key('result-actions'));
+    expect(bar, findsOneWidget);
+    final find1 = find.descendant(of: bar, matching: find.text('Find an extension office'));
+    final find2 = find.descendant(of: bar, matching: find.text('Full advice'));
+    expect(find1, findsOneWidget);
+    expect(find2, findsOneWidget);
+    expect(tester.getCenter(find1).dy, closeTo(tester.getCenter(find2).dy, 2));
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(tester.getRect(bar).bottom, closeTo(screen.height, 40));
+  });
+
+  testWidgets('medicine shown as symbols with short words', (tester) async {
+    await _open(tester, _result(problem: true));
+    final scroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.byKey(const Key('medicine-card')), 300, scrollable: scroll);
+    final card = find.byKey(const Key('medicine-card'));
+    for (final icon in [Icons.medication_rounded, Icons.storefront_rounded, Icons.menu_book_rounded]) {
+      expect(find.descendant(of: card, matching: find.byIcon(icon)), findsOneWidget);
+    }
+    for (final word in ['Approved medicine', 'From a dealer', 'Read the label']) {
+      expect(find.descendant(of: card, matching: find.text(word)), findsOneWidget);
+    }
+  });
+
+  testWidgets('each step card has a picture', (tester) async {
+    await _open(tester, _result(problem: true));
+    await tester.scrollUntilVisible(find.byKey(const Key('step-1')), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
   });
 }
