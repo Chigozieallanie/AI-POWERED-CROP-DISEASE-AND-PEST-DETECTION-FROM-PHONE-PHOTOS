@@ -39,11 +39,21 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Domain and application code stays free of frameworks"
 type = "forbidden"
-source_modules = ["app.shared.domain"]
+source_modules = [
+    "app.shared.domain",
+    "app.diagnosis.domain",
+    "app.diagnosis.application",
+]
 forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "sqladmin"]
 
 [[tool.importlinter.contracts]]
 name = "Layers point inward"
 type = "layers"
-containers = ["app.shared"]
+containers = ["app.shared", "app.diagnosis"]
 layers = ["api", "infrastructure", "(application)", "domain"]
+
+[[tool.importlinter.contracts]]
+name = "Diagnosis core does not reach into other areas"
+type = "forbidden"
+source_modules = ["app.diagnosis.domain", "app.diagnosis.application", "app.diagnosis.infrastructure"]
+forbidden_modules = ["app.advisory", "app.partners", "app.fieldwork", "app.distribution"]
