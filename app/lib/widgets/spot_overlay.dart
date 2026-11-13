@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -47,7 +46,12 @@ class _MarkedPhotoState extends State<MarkedPhoto> {
   late final ImageStreamListener _listener = ImageStreamListener(
     (info, _) {
       if (mounted) {
-        setState(() => _size = Size(info.image.width.toDouble(), info.image.height.toDouble()));
+        setState(
+          () => _size = Size(
+            info.image.width.toDouble(),
+            info.image.height.toDouble(),
+          ),
+        );
       }
     },
     onError: (_, _) {
@@ -59,7 +63,9 @@ class _MarkedPhotoState extends State<MarkedPhoto> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _stream?.removeListener(_listener);
-    _stream = FileImage(File(widget.path)).resolve(createLocalImageConfiguration(context))..addListener(_listener);
+    _stream = FileImage(
+      File(widget.path),
+    ).resolve(createLocalImageConfiguration(context))..addListener(_listener);
   }
 
   @override
@@ -71,30 +77,48 @@ class _MarkedPhotoState extends State<MarkedPhoto> {
   @override
   Widget build(BuildContext context) {
     final photo = _size ?? (_failed ? widget.fallbackSize : null);
-    return LayoutBuilder(builder: (context, box) {
-      final frame = Size(box.maxWidth, box.maxHeight);
-      return Stack(fit: StackFit.expand, children: [
-        if (_failed)
-          const ColoredBox(color: BrandColors.ink, child: Center(child: Icon(Icons.eco_rounded, color: Colors.white38, size: 72)))
-        else
-          Image.file(File(widget.path), fit: BoxFit.cover),
-        if (photo != null && widget.label != null)
-          SpotOverlay(
-            rects: visibleSpotRects(widget.spots, photo, frame),
-            label: widget.label!,
-            keyPrefix: widget.keyPrefix,
-            onInfo: widget.onInfo,
-          ),
-      ]);
-    });
+    return LayoutBuilder(
+      builder: (context, box) {
+        final frame = Size(box.maxWidth, box.maxHeight);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_failed)
+              const ColoredBox(
+                color: BrandColors.ink,
+                child: Center(
+                  child: Icon(
+                    Icons.eco_rounded,
+                    color: Colors.white38,
+                    size: 72,
+                  ),
+                ),
+              )
+            else
+              Image.file(File(widget.path), fit: BoxFit.cover),
+            if (photo != null && widget.label != null)
+              SpotOverlay(
+                rects: visibleSpotRects(widget.spots, photo, frame),
+                label: widget.label!,
+                keyPrefix: widget.keyPrefix,
+                onInfo: widget.onInfo,
+              ),
+          ],
+        );
+      },
+    );
   }
 }
 
 /// Where [spots] (photo fractions) appear in a [frame] showing a [photo] cropped to
 /// fill it. Spots mostly cropped away are dropped.
 List<Rect> visibleSpotRects(List<Spot> spots, Size photo, Size frame) {
-  final scale = math.max(frame.width / photo.width, frame.height / photo.height);
-  final dx = (frame.width - photo.width * scale) / 2, dy = (frame.height - photo.height * scale) / 2;
+  final scale = math.max(
+    frame.width / photo.width,
+    frame.height / photo.height,
+  );
+  final dx = (frame.width - photo.width * scale) / 2,
+      dy = (frame.height - photo.height * scale) / 2;
   final view = Offset.zero & frame;
   final rects = <Rect>[];
   for (final spot in spots) {
@@ -131,7 +155,6 @@ class LabelPlacement {
 /// label at the top of the photo.
 LabelPlacement placeLabel(Rect spot, Size canvas, Size label) {
   final gap = label.height * 0.8;
-  final area = Offset.zero & canvas;
   Rect clampIn(Rect r) => Rect.fromLTWH(
     r.left.clamp(0.0, math.max(0.0, canvas.width - r.width)),
     r.top.clamp(0.0, math.max(0.0, canvas.height - r.height)),
@@ -172,9 +195,10 @@ LabelPlacement placeLabel(Rect spot, Size canvas, Size label) {
       label.height,
     ),
   );
+  // Slide each choice inside the photo; keep the first that still leaves the spot visible.
   for (final c in candidates) {
     final placed = clampIn(c);
-    if (placed == c && area.contains(c.topLeft) && !placed.overlaps(spot)) {
+    if (!placed.overlaps(spot)) {
       chosen = placed;
       break;
     }
@@ -202,7 +226,13 @@ List<Offset> outlineDots(Rect spot, int count) => [
 /// whose line ends exactly on the strongest spot. [rects] are in this widget's own
 /// coordinates.
 class SpotOverlay extends StatefulWidget {
-  const SpotOverlay({super.key, required this.rects, required this.label, required this.keyPrefix, this.onInfo});
+  const SpotOverlay({
+    super.key,
+    required this.rects,
+    required this.label,
+    required this.keyPrefix,
+    this.onInfo,
+  });
 
   final List<Rect> rects;
   final String label;
@@ -211,15 +241,22 @@ class SpotOverlay extends StatefulWidget {
   /// Tapping the label's (i) button.
   final VoidCallback? onInfo;
 
-  static const labelStyle = TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700);
+  static const labelStyle = TextStyle(
+    color: Colors.white,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+  );
 
   @override
   State<SpotOverlay> createState() => _SpotOverlayState();
 }
 
-class _SpotOverlayState extends State<SpotOverlay> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
+class _SpotOverlayState extends State<SpotOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -230,53 +267,81 @@ class _SpotOverlayState extends State<SpotOverlay> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context);
-    return LayoutBuilder(builder: (context, box) {
-      final size = Size(box.maxWidth, box.maxHeight);
-      const margin = 8.0;
-      final text = TextPainter(
-        // Same style the label will inherit, so the measured width matches.
-        text: TextSpan(text: widget.label, style: DefaultTextStyle.of(context).style.merge(SpotOverlay.labelStyle)),
-        textScaler: textScale,
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout();
-      // Text, padding and the (i) button; never wider than the frame.
-      final labelSize = Size(
-        math.min(size.width - 2 * margin, text.width.ceilToDouble() + 14 + 8 + 34 + 6 + 4),
-        math.max(44.0, text.height + 16),
-      );
-      final inner = Size(size.width - 2 * margin, size.height - 2 * margin);
-      final placement = widget.rects.isEmpty
-          ? null
-          : _shift(placeLabel(widget.rects.first.shift(const Offset(-margin, -margin)), inner, labelSize), margin);
-      return Stack(clipBehavior: Clip.hardEdge, children: [
-        for (var j = 0; j < widget.rects.length; j++)
-          Positioned.fromRect(key: Key('${widget.keyPrefix}-$j'), rect: widget.rects[j], child: const SizedBox.expand()),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _pulse,
-              builder: (context, _) => CustomPaint(
-                painter: _MarksPainter(rects: widget.rects, placement: placement, scale: 1, pulse: _pulse.value),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = Size(box.maxWidth, box.maxHeight);
+        const margin = 8.0;
+        final text = TextPainter(
+          // Same style the label will inherit, so the measured width matches.
+          text: TextSpan(
+            text: widget.label,
+            style: DefaultTextStyle.of(context).style
+                .merge(SpotOverlay.labelStyle),
+          ),
+          textScaler: textScale,
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout();
+        // Text, padding and the (i) button; never wider than the frame.
+        final labelSize = Size(
+          math.min(
+            size.width - 2 * margin,
+            text.width.ceilToDouble() + 14 + 8 + 34 + 6 + 4,
+          ),
+          math.max(44.0, text.height + 16),
+        );
+        final inner = Size(size.width - 2 * margin, size.height - 2 * margin);
+        final placement = widget.rects.isEmpty
+            ? null
+            : _shift(
+                placeLabel(
+                  widget.rects.first.shift(const Offset(-margin, -margin)),
+                  inner,
+                  labelSize,
+                ),
+                margin,
+              );
+        return Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            for (var j = 0; j < widget.rects.length; j++)
+              Positioned.fromRect(
+                key: Key('${widget.keyPrefix}-$j'),
+                rect: widget.rects[j],
+                child: const SizedBox.expand(),
+              ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _pulse,
+                  builder: (context, _) => CustomPaint(
+                    painter: _MarksPainter(
+                      rects: widget.rects,
+                      placement: placement,
+                      scale: 1,
+                      pulse: _pulse.value,
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        if (placement != null)
-          Positioned.fromRect(
-            key: const Key('spot-label'),
-            rect: placement.label,
-            child: _GlassLabel(text: widget.label, onInfo: widget.onInfo),
-          ),
-      ]);
-    });
+            if (placement != null)
+              Positioned.fromRect(
+                key: const Key('spot-label'),
+                rect: placement.label,
+                child: _GlassLabel(text: widget.label, onInfo: widget.onInfo),
+              ),
+          ],
+        );
+      },
+    );
   }
 
   LabelPlacement _shift(LabelPlacement p, double by) => LabelPlacement(
-        p.label.shift(Offset(by, by)),
-        p.start + Offset(by, by),
-        p.anchor + Offset(by, by),
-      );
+    p.label.shift(Offset(by, by)),
+    p.start + Offset(by, by),
+    p.anchor + Offset(by, by),
+  );
 }
 
 class _GlassLabel extends StatelessWidget {
@@ -287,20 +352,31 @@ class _GlassLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Sizes match the measurement in SpotOverlay: 14 left, 8 gap, 34 button, 6 right.
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.only(left: 14, right: 6),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.42),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.2),
-          ),
-          child: Row(children: [
+    // A see-through dark pill, not a blur: blur effects do not draw inside the photo
+    // slider on some phones, which left the label invisible.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.62),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.5),
+          width: 1.2,
+        ),
+        boxShadow: const [
+          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 14, right: 6),
+        child: Row(
+          children: [
             Expanded(
-              child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: SpotOverlay.labelStyle),
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: SpotOverlay.labelStyle,
+              ),
             ),
             const SizedBox(width: 8),
             GestureDetector(
@@ -308,11 +384,18 @@ class _GlassLabel extends StatelessWidget {
               child: Container(
                 width: 34,
                 height: 34,
-                decoration: const BoxDecoration(color: BrandColors.leaf, shape: BoxShape.circle),
-                child: const Icon(Icons.info_outline_rounded, color: Colors.white, size: 22),
+                decoration: const BoxDecoration(
+                  color: BrandColors.leaf,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.info_outline_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
             ),
-          ]),
+          ],
         ),
       ),
     );

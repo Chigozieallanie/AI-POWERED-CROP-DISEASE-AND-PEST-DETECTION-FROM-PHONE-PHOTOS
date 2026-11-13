@@ -52,4 +52,16 @@ void main() {
       expect(nx * nx + ny * ny, closeTo(1, 0.15)); // On an oval around the spot.
     }
   });
+
+  test('label wider than the room beside the spot stays next to it, not at the top', () {
+    // Narrow phone frame; the label cannot fit left or right of the spot.
+    const frame = Size(340, 340);
+    const wide = Size(240, 44);
+    const spot = Rect.fromLTWH(50, 40, 40, 36); // Near the left edge.
+    final p = placeLabel(spot, frame, wide);
+    expect(p.label.overlaps(spot), isFalse);
+    // Close to the spot: the line from label to spot centre stays short.
+    expect((p.start - p.anchor).distance, lessThan(90));
+    expect((Offset.zero & frame).contains(p.label.bottomRight - const Offset(1, 1)), isTrue);
+  });
 }
