@@ -68,7 +68,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
               ),
               const SizedBox(height: 28),
-              const BrandWordmark(fontSize: 40),
+              const BrandWordmark(fontSize: 40, onDark: false),
               const Spacer(flex: 4),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -76,13 +76,16 @@ class _SplashScreenState extends State<SplashScreen>
                   Icon(
                     Icons.wifi_off_rounded,
                     size: 18,
-                    color: BrandColors.leafDark,
+                    color: BrandColors.leafText,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    'Works without internet',
-                    style: text.bodyMedium?.copyWith(
-                      color: BrandColors.leafDark,
+                  Flexible(
+                    child: Text(
+                      'Works without internet',
+                      textAlign: TextAlign.center,
+                      style: text.bodyMedium?.copyWith(
+                        color: BrandColors.leafText,
+                      ),
                     ),
                   ),
                 ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
 import '../widgets/brand.dart';
 
 /// Explains the worker tools. Replaced by sign-in and plans in the paid-tier plan.
@@ -15,6 +16,7 @@ class OrganisationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final accent = accentText(Theme.of(context));
     return Scaffold(
       appBar: AppBar(title: const Text('For organisations')),
       body: ListView(
@@ -33,7 +35,7 @@ class OrganisationsScreen extends StatelessWidget {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   leading: CircleAvatar(
                     backgroundColor: BrandColors.leafLight.withValues(alpha: 0.3),
-                    child: Icon(icon, color: BrandColors.leafDark),
+                    child: Icon(icon, color: accent),
                   ),
                   title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(body),
@@ -45,7 +47,7 @@ class OrganisationsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Sign-in for organisation workers is coming soon.',
-            style: text.titleMedium?.copyWith(color: BrandColors.leafDark, fontWeight: FontWeight.w700),
+            style: text.titleMedium?.copyWith(color: accent, fontWeight: FontWeight.w700),
           ),
         ],
       ),

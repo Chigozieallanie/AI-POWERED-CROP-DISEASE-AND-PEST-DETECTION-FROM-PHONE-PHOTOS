@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
 import 'brand.dart';
 
 class _Tab {
@@ -73,6 +74,7 @@ class _TabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final accent = accentText(Theme.of(context));
     return Semantics(
       button: true,
       selected: selected,
@@ -94,10 +96,15 @@ class _TabButton extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(tab.icon, color: selected ? BrandColors.leafDark : muted),
-                  if (selected)
-                    Text(tab.label,
-                        style: const TextStyle(color: BrandColors.leafDark, fontWeight: FontWeight.w700, fontSize: 12)),
+                  Icon(tab.icon, color: selected ? accent : muted),
+                  Text(
+                    tab.label,
+                    style: TextStyle(
+                      color: selected ? accent : muted,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                      fontSize: 12,
+                    ),
+                  ),
                 ]),
               ),
             ),

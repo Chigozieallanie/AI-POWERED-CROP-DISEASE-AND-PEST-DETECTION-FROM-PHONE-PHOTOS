@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers.dart';
+import '../theme.dart';
 import '../widgets/brand.dart';
 import 'history_screen.dart';
 
@@ -94,7 +95,7 @@ class _OrganisationsCard extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('For organisations',
-                style: text.titleLarge?.copyWith(color: BrandColors.leafDark, fontWeight: FontWeight.w800)),
+                style: text.titleLarge?.copyWith(color: accentText(Theme.of(context)), fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text('Farmer records, scan sync and reports for your team', style: text.bodyMedium),
             const SizedBox(height: 10),

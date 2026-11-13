@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('light theme uses brand colours', () {
     final theme = platCareTheme(Brightness.light);
-    expect(theme.colorScheme.primary, BrandColors.leafDark);
+    expect(theme.colorScheme.primary, BrandColors.leafText);
     expect(theme.scaffoldBackgroundColor, BrandColors.mint);
     expect(theme.filledButtonTheme.style!.shape!.resolve({}), isA<StadiumBorder>());
   });

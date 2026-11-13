@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../domain/models.dart';
 import '../providers.dart';
+import '../theme.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/crop_chooser.dart';
@@ -39,7 +40,7 @@ class HomeScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: 4),
                 Row(children: [
-                  const Icon(Icons.wifi_off_rounded, size: 16, color: BrandColors.leafDark),
+                  Icon(Icons.wifi_off_rounded, size: 16, color: accentText(Theme.of(context))),
                   const SizedBox(width: 6),
                   Flexible(child: Text('Works without internet', style: text.bodyMedium)),
                 ]),

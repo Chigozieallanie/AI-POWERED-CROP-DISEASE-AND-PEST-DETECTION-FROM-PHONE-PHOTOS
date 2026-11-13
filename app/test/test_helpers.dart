@@ -37,12 +37,17 @@ Future<List<Override>> _overrides(Map<String, Object> prefs) async {
 }
 
 /// Pumps one widget with the app's providers and theme.
-Future<ProviderContainer> pumpApp(WidgetTester tester, Widget child, {Map<String, Object> prefs = const {}}) async {
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester,
+  Widget child, {
+  Map<String, Object> prefs = const {},
+  Brightness brightness = Brightness.light,
+}) async {
   final container = ProviderContainer(overrides: await _overrides(prefs));
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,
-    child: MaterialApp(theme: platCareTheme(Brightness.light), home: child),
+    child: MaterialApp(theme: platCareTheme(brightness), home: child),
   ));
   return container;
 }
@@ -59,4 +64,11 @@ Future<ProviderContainer> pumpRouter(
   container.read(routerProvider).go(location);
   await tester.pumpAndSettle();
   return container;
+}
+
+/// WCAG contrast ratio between two colours.
+double contrast(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
 }

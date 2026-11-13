@@ -6,8 +6,9 @@ import 'widgets/brand.dart';
 ThemeData platCareTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final scheme = ColorScheme.fromSeed(seedColor: BrandColors.leafDark, brightness: brightness).copyWith(
-    primary: dark ? BrandColors.leaf : BrandColors.leafDark,
-    onPrimary: Colors.white,
+    // Both pairs keep button text above 4.5:1 contrast.
+    primary: dark ? BrandColors.leaf : BrandColors.leafText,
+    onPrimary: dark ? BrandColors.ink : Colors.white,
     surface: dark ? const Color(0xFF16241C) : Colors.white,
   );
   final background = dark ? const Color(0xFF0F1A14) : BrandColors.mint;
@@ -55,3 +56,7 @@ ThemeData platCareTheme(Brightness brightness) {
     chipTheme: base.chipTheme.copyWith(shape: pill),
   );
 }
+
+/// Green for text and icons that must stay readable on the page in both modes.
+Color accentText(ThemeData theme) =>
+    theme.brightness == Brightness.dark ? BrandColors.leafLight : BrandColors.leafText;
