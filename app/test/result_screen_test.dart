@@ -121,13 +121,28 @@ void main() {
     expect(find.text('Photo 1 of 3'), findsOneWidget);
   });
 
-  testWidgets('scrolling down: what we found, what to do, where to get help', (tester) async {
+  testWidgets('result card: name, big confidence, leaf dots', (tester) async {
     await _open(tester, _result(problem: true));
-    for (final text in ['What we found', 'What to do now', 'Pull out and destroy plants with streaks.']) {
-      await tester.scrollUntilVisible(find.text(text), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.text(text), findsOneWidget, reason: text);
-    }
-    await tester.scrollUntilVisible(find.text('Find an extension office'), 300, scrollable: find.byType(Scrollable).first);
+    final card = find.byKey(const Key('diagnosis-card'));
+    expect(find.descendant(of: card, matching: find.text('Maize streak')), findsOneWidget);
+    // Mean score of the leaves showing it: (0.92 + 0.81) / 2 = 0.865.
+    expect(find.descendant(of: card, matching: find.text('87%')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('Likely')), findsOneWidget);
+    expect(find.byKey(const Key('leaf-dot-on')), findsNWidgets(2));
+    expect(find.byKey(const Key('leaf-dot-off')), findsNWidgets(1));
+  });
+
+  testWidgets('treatment, prevention and safety are tabs of step cards', (tester) async {
+    await _open(tester, _result(problem: true));
+    final scroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Treatment'), 300, scrollable: scroll);
+    expect(find.text('Prevention'), findsOneWidget);
+    expect(find.text('Pull out and destroy plants with streaks.'), findsOneWidget);
+    expect(find.byKey(const Key('step-1')), findsOneWidget);
+    await tester.tap(find.text('Prevention'));
+    await settle(tester);
+    expect(find.text('Plant tolerant varieties.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Find an extension office'), 300, scrollable: scroll);
     expect(find.textContaining('Ask a certified dealer'), findsOneWidget);
     expect(find.text('Not yet checked by an agronomist'), findsOneWidget);
   });

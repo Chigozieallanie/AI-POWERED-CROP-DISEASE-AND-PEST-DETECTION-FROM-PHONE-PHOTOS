@@ -45,46 +45,73 @@ class ResultScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               ...switch (scan.state) {
                 VerdictState.problemFound || VerdictState.weakEvidence => [
-                    const SectionTitle('What we found'),
-                    if (scan.state == VerdictState.weakEvidence)
+                    if (top != null)
+                      _DiagnosisCard(
+                        key: const Key('diagnosis-card'),
+                        finding: top,
+                        scan: scan,
+                        problem: topProblem,
+                        name: nameOf(top.classId),
+                      ),
+                    if (scan.findings.length > 1) ...[
+                      const SizedBox(height: 12),
+                      Text('Also found', style: text.labelLarge),
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        for (final other in scan.findings.skip(1))
+                          ActionChip(
+                            avatar: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                            label: Text('${nameOf(other.classId)} · ${other.leafCount} '
+                                '${other.leafCount == 1 ? 'leaf' : 'leaves'}'),
+                            onPressed: () => context.push('/advice/${other.classId}'),
+                          ),
+                      ]),
+                    ],
+                    if (scan.state == VerdictState.weakEvidence) ...[
+                      const SizedBox(height: 12),
                       const _Note(
                         icon: Icons.info_outline_rounded,
                         text: 'Based on few leaves. Add more leaves from the same plant for a stronger answer.',
                       ),
-                    for (final finding in scan.findings)
-                      _FindingCard(finding: finding, scan: scan, problem: content.problemClass(finding.classId), name: nameOf(finding.classId)),
-                    const SectionTitle('What to do now'),
-                    if (advice == null)
-                      const Text('Advice for this problem is not available. Ask your nearest extension office.')
-                    else ...[
-                      BulletList(advice.stepsNow, numbered: true),
-                      if (!advice.reviewed)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text('Not yet checked by an agronomist',
-                              style: text.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
-                        ),
                     ],
+                    const SizedBox(height: 20),
+                    if (advice == null)
+                      const _Note(
+                        icon: Icons.support_agent_rounded,
+                        text: 'Advice for this problem is not available. Ask your nearest extension office.',
+                      )
+                    else
+                      _AdviceTabs(advice: advice),
                     const SizedBox(height: 12),
                     const _Note(
-                      icon: Icons.medication_outlined,
+                      icon: Icons.medication_rounded,
                       text: 'Medicine: Ask a certified dealer for an approved product for this problem, '
                           'and follow the label exactly.',
                     ),
-                    const SectionTitle('Get help'),
-                    Wrap(spacing: 10, runSpacing: 10, children: [
-                      FilledButton.icon(
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
                         onPressed: () => context.push('/nearby/${referral.code}'),
                         icon: const Icon(Icons.place_rounded),
                         label: Text(referral.action),
                       ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(children: [
                       if (top != null)
-                        OutlinedButton(
-                          onPressed: () => context.push('/advice/${top.classId}'),
-                          child: const Text('Full advice'),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => context.push('/advice/${top.classId}'),
+                            child: const Text('Full advice'),
+                          ),
                         ),
-                      if (scan.state == VerdictState.weakEvidence)
-                        OutlinedButton(onPressed: () => context.push('/capture'), child: const Text('Add more leaves')),
+                      if (scan.state == VerdictState.weakEvidence) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton(onPressed: () => context.push('/capture'), child: const Text('Add more leaves')),
+                        ),
+                      ],
                     ]),
                   ],
                 VerdictState.healthy => [
@@ -212,8 +239,9 @@ class _MarkedPhotosState extends State<_MarkedPhotos> {
   }
 }
 
-class _FindingCard extends StatelessWidget {
-  const _FindingCard({required this.finding, required this.scan, required this.problem, required this.name});
+/// The main answer: name, how sure (as a ring), and how many leaves showed it.
+class _DiagnosisCard extends StatelessWidget {
+  const _DiagnosisCard({super.key, required this.finding, required this.scan, required this.problem, required this.name});
   final Finding finding;
   final PlantResult scan;
   final ProblemClass? problem;
@@ -222,37 +250,144 @@ class _FindingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              CircleAvatar(
-                backgroundColor: problem?.kind == ClassKind.pest ? const Color(0xFFFFE0B2) : const Color(0xFFFFCDD2),
-                child: Icon(
-                  problem?.kind == ClassKind.pest ? Icons.pest_control_rounded : Icons.coronavirus_outlined,
-                  color: BrandColors.ink,
+    final pest = problem?.kind == ClassKind.pest;
+    final scores = [for (final l in scan.leaves) if (l.label == finding.classId) l.score];
+    final sure = scores.isEmpty ? null : scores.reduce((a, b) => a + b) / scores.length;
+    final certainty = switch (finding.certainty) {
+      Certainty.weak => 'Possible',
+      Certainty.likely => 'Likely',
+      Certainty.veryLikely => 'Very likely',
+    };
+    final accent = accentText(Theme.of(context));
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: pest ? const Color(0xFFFFE0B2) : const Color(0xFFFFCDD2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(pest ? Icons.pest_control_rounded : Icons.coronavirus_outlined, size: 16, color: BrandColors.ink),
+                    const SizedBox(width: 4),
+                    Text(pest ? 'Pest' : 'Disease',
+                        style: const TextStyle(color: BrandColors.ink, fontWeight: FontWeight.w700)),
+                  ]),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(name, style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
-            ]),
-            if (problem?.technicalName != null)
-              Padding(padding: const EdgeInsets.only(top: 4), child: Text(problem!.technicalName!, style: text.bodySmall)),
-            const SizedBox(height: 8),
-            Text(finding.certainty.label, style: text.titleMedium),
-            Text('Seen on ${finding.leafCount} of ${scan.acceptedLeaves} leaves'),
-            if (finding.experimental)
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Text('This check is still being tested.', style: TextStyle(fontStyle: FontStyle.italic)),
+                const SizedBox(height: 8),
+                Text(name, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                if (problem?.technicalName != null)
+                  Text(problem!.technicalName!, style: text.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+              ]),
+            ),
+            if (sure != null)
+              SizedBox(
+                width: 84,
+                height: 84,
+                child: Stack(alignment: Alignment.center, children: [
+                  SizedBox.expand(
+                    child: CircularProgressIndicator(
+                      value: sure,
+                      strokeWidth: 8,
+                      strokeCap: StrokeCap.round,
+                      color: accent,
+                      backgroundColor: accent.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text('${(sure * 100).round()}%', style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                    Text('sure', style: text.labelSmall),
+                  ]),
+                ]),
               ),
           ]),
-        ),
+          const SizedBox(height: 14),
+          Row(children: [
+            Text(certainty, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: accent)),
+            const Spacer(),
+            for (var i = 0; i < scan.acceptedLeaves; i++)
+              Padding(
+                padding: const EdgeInsets.only(left: 3),
+                child: Icon(
+                  Icons.eco_rounded,
+                  key: Key(i < finding.leafCount ? 'leaf-dot-on' : 'leaf-dot-off'),
+                  size: 20,
+                  color: i < finding.leafCount ? accent : Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+          ]),
+          Text('Seen on ${finding.leafCount} of ${scan.acceptedLeaves} leaves', style: text.bodySmall),
+          if (finding.experimental)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('This check is still being tested.',
+                  style: text.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+            ),
+        ]),
       ),
     );
+  }
+}
+
+/// Treatment, prevention and safety as tabs of numbered step cards.
+class _AdviceTabs extends StatefulWidget {
+  const _AdviceTabs({required this.advice});
+  final Advice advice;
+
+  @override
+  State<_AdviceTabs> createState() => _AdviceTabsState();
+}
+
+class _AdviceTabsState extends State<_AdviceTabs> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final advice = widget.advice;
+    final tabs = [
+      ('Treatment', Icons.healing_rounded, advice.stepsNow),
+      ('Prevention', Icons.shield_outlined, advice.prevention),
+      ('Safety', Icons.health_and_safety_outlined, [...advice.safety, ...advice.doNot]),
+    ].where((t) => t.$3.isNotEmpty).toList();
+    if (tabs.isEmpty) return const SizedBox.shrink();
+    final current = tabs[_tab.clamp(0, tabs.length - 1)];
+    final accent = accentText(Theme.of(context));
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SegmentedButton<int>(
+        showSelectedIcon: false,
+        segments: [for (var i = 0; i < tabs.length; i++) ButtonSegment(value: i, label: Text(tabs[i].$1))],
+        selected: {_tab.clamp(0, tabs.length - 1)},
+        onSelectionChanged: (v) => setState(() => _tab = v.first),
+      ),
+      const SizedBox(height: 12),
+      for (var i = 0; i < current.$3.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                CircleAvatar(
+                  key: Key('step-${i + 1}'),
+                  radius: 16,
+                  backgroundColor: accent.withValues(alpha: 0.15),
+                  child: Text('${i + 1}', style: TextStyle(color: accent, fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Padding(padding: const EdgeInsets.only(top: 5), child: Text(current.$3[i]))),
+              ]),
+            ),
+          ),
+        ),
+      if (!advice.reviewed)
+        Text('Not yet checked by an agronomist',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+    ]);
   }
 }
 
