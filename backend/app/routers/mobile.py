@@ -59,21 +59,3 @@ def pack_download(
         filename=path.name,
         headers={"X-Content-SHA256": pack.sha256},
     )
-
-
-@router.post("/reports", response_model=CreatedOut, status_code=201)
-def create_report(body: ReportIn, db: Session = Depends(get_db)) -> Report:
-    if db.get(Place, body.place_id) is None:
-        raise ApiError(404, "not_found", "That place does not exist.")
-    report = Report(place_id=body.place_id, message=body.message)
-    db.add(report)
-    db.commit()
-    return report
-
-
-@router.get("/tenants/{slug}/config", response_model=TenantConfigOut)
-def tenant_config(slug: str, db: Session = Depends(get_db)) -> Tenant:
-    tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, Tenant.is_active.is_(True)))
-    if tenant is None:
-        raise ApiError(404, "not_found", "That organisation does not exist.")
-    return tenant

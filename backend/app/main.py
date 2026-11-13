@@ -7,25 +7,26 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+import app.orm  # noqa: F401  Loads every table so cross-area relationships resolve.
 from app.admin import install_admin
 from app.config import get_settings
 from app.db import SessionLocal, get_db
 from app.errors import install_error_handlers
 from app.diagnosis.api import routes as diagnosis_routes
 from app.diagnosis.infrastructure.models import ModelRegistry
-from app.models import UsageEvent
-from app.routers import mobile, partner, workers
-from app.security import IpRateLimiter
+from app.partners.application.usage_events import RecordUsage
+from app.partners.infrastructure.repositories import PartnersUnitOfWork
+from app.advisory.api import routes as advisory_routes
+from app.partners.api import routes as partner_routes
+from app.routers import mobile, workers
+from app.shared.api.rate_limit import IpRateLimiter
 
 UPLOAD_PATHS = ("/v1/diagnose", "/app/v1/contributions")
 
 
 def _record_usage(tenant_id: int, endpoint: str, status: int, latency_ms: int) -> None:
     with SessionLocal() as db:
-        db.add(
-            UsageEvent(tenant_id=tenant_id, endpoint=endpoint, status=status, latency_ms=latency_ms)
-        )
-        db.commit()
+        RecordUsage(PartnersUnitOfWork(db))(tenant_id, endpoint, status, latency_ms)
 
 
 def create_app(registry: ModelRegistry | None = None) -> FastAPI:
@@ -65,10 +66,14 @@ def create_app(registry: ModelRegistry | None = None) -> FastAPI:
         return response
 
     app.include_router(diagnosis_routes.partner_router)
-    app.include_router(partner.router)
+    app.include_router(advisory_routes.partner_router)
+    app.include_router(partner_routes.partner_router)
     app.include_router(mobile.router)
+    app.include_router(advisory_routes.mobile_router)
+    app.include_router(partner_routes.mobile_router)
     app.include_router(diagnosis_routes.app_router)
     app.include_router(workers.router)
+    app.include_router(partner_routes.paid_router)
 
     @app.get("/healthz", tags=["Operations"])
     def healthz(request: Request, db: Session = Depends(get_db)) -> dict:

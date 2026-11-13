@@ -77,16 +77,6 @@ class SignedInOut(MeOut):
     token: str
 
 
-class PlanOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    price_ugx: int
-    monthly_quota: int
-    features: dict
-
-
 class FarmerIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     phone: str | None = Field(default=None, max_length=20)
@@ -137,24 +127,6 @@ class ScanOut(BaseModel):
     scanned_at: datetime
 
 
-class UpgradeIn(BaseModel):
-    plan_id: int
-    payment_reference: str = Field(min_length=4, max_length=100)
-    payer_phone: str = Field(min_length=7, max_length=20)
-
-
-class UpgradeOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    plan_id: int
-    payment_reference: str
-    payer_phone: str
-    status: str
-    staff_note: str | None
-    created_at: datetime
-
-
 def _me(worker: Worker) -> dict:
     return {
         "worker": WorkerOut.model_validate(worker),
@@ -196,54 +168,6 @@ def auth_sign_out(session: WorkerSession = Depends(current_session), db: Session
 @router.get("/me", response_model=MeOut)
 def me(worker: Worker = Depends(current_worker)) -> dict:
     return _me(worker)
-
-
-# Plans and upgrades ----------------------------------------------------------
-
-
-@router.get("/plans", response_model=list[PlanOut])
-def plans(db: Session = Depends(get_db)) -> list[Plan]:
-    return list(db.scalars(select(Plan).order_by(Plan.price_ugx)))
-
-
-@router.post("/upgrade-requests", response_model=UpgradeOut, status_code=201)
-def create_upgrade(
-    body: UpgradeIn,
-    worker: Worker = Depends(current_worker),
-    db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
-) -> UpgradeRequest:
-    plan = db.get(Plan, body.plan_id)
-    if plan is None or plan.price_ugx <= 0:
-        raise ApiError(422, "invalid_plan", "Choose a paid plan.")
-    pending = db.scalar(
-        select(func.count())
-        .select_from(UpgradeRequest)
-        .where(UpgradeRequest.tenant_id == worker.tenant_id, UpgradeRequest.status == UpgradeStatus.pending)
-    )
-    if pending:
-        raise ApiError(409, "already_pending", "An upgrade request is already waiting for staff.")
-    request = UpgradeRequest(
-        tenant_id=worker.tenant_id,
-        requested_by=worker.id,
-        plan_id=plan.id,
-        payment_reference=body.payment_reference.strip(),
-        payer_phone=normalise_phone(body.payer_phone, settings.default_country_code),
-    )
-    db.add(request)
-    db.commit()
-    return request
-
-
-@router.get("/upgrade-requests", response_model=list[UpgradeOut])
-def list_upgrades(worker: Worker = Depends(current_worker), db: Session = Depends(get_db)) -> list[UpgradeRequest]:
-    return list(
-        db.scalars(
-            select(UpgradeRequest)
-            .where(UpgradeRequest.tenant_id == worker.tenant_id)
-            .order_by(UpgradeRequest.created_at.desc())
-        )
-    )
 
 
 # Farmers ---------------------------------------------------------------------
