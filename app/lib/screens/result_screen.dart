@@ -63,7 +63,7 @@ class ResultScreen extends ConsumerWidget {
           for (final finding in scan.findings) findingCard(finding),
           if (scan.state == VerdictState.weakEvidence)
             OutlinedButton(
-              onPressed: () => context.push('/capture/${scan.crop.name}'),
+              onPressed: () => context.push('/capture'),
               child: const Text('Add more leaves'),
             ),
         ],
@@ -93,7 +93,7 @@ class ResultScreen extends ConsumerWidget {
             ),
           ),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            FilledButton(onPressed: () => context.push('/capture/${scan.crop.name}'), child: const Text('Retake photos')),
+            FilledButton(onPressed: () => context.push('/capture'), child: const Text('Retake photos')),
             OutlinedButton(
               onPressed: () => context.push('/nearby/${PlaceType.extensionOffice.code}'),
               child: const Text('Find help'),

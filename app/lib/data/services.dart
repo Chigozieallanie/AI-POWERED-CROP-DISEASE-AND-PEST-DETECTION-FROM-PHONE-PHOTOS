@@ -6,9 +6,12 @@ abstract class DiagnosisService {
   /// True while no real models are installed and results are made up.
   bool get isDemo;
 
-  Future<PhotoCheck> checkPhoto(Crop crop, String imagePath);
+  /// Leaf check and quality check for one photo. Accepted photos carry the crop seen.
+  Future<PhotoCheck> checkPhoto(String imagePath);
 
-  Future<PlantResult> diagnose(Crop crop, List<String> imagePaths);
+  /// Diagnoses one plant. With [crop] null the crop is picked from the leaves;
+  /// with [crop] given (the farmer's correction) that crop's model runs on every leaf photo.
+  Future<PlantResult> diagnose(List<String> imagePaths, {Crop? crop});
 }
 
 abstract class ContentRepository {

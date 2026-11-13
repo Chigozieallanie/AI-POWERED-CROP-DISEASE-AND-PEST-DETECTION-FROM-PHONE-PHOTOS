@@ -19,7 +19,6 @@ import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme.dart';
-import 'widgets/crop_chooser.dart';
 import 'widgets/nav_bar.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -70,18 +69,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(
-        path: '/guide/:crop',
-        builder: (_, state) => PhotoGuideScreen(
-          crop: Crop.values.byName(state.pathParameters['crop']!),
-        ),
-      ),
-      GoRoute(
-        path: '/capture/:crop',
-        builder: (_, state) => CaptureScreen(
-          crop: Crop.values.byName(state.pathParameters['crop']!),
-        ),
-      ),
+      GoRoute(path: '/guide', builder: (_, _) => const PhotoGuideScreen()),
+      GoRoute(path: '/capture', builder: (_, _) => const CaptureScreen()),
       GoRoute(
         path: '/check',
         builder: (_, state) =>
@@ -148,12 +137,13 @@ class _TabScaffold extends ConsumerWidget {
             index,
             initialLocation: index == shell.currentIndex,
           ),
-          onScan: () => showCropChooser(
-            context,
-            guideDone: ref.read(settingsProvider.notifier).guideDone,
-          ),
+          onScan: () => startScan(context, ref),
         ),
       ),
     );
   }
 }
+
+/// Opens the photo tips the first time, then the camera. The crop is detected from the photos.
+void startScan(BuildContext context, WidgetRef ref) =>
+    context.push(ref.read(settingsProvider.notifier).guideDone ? '/capture' : '/guide');

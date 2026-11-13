@@ -54,7 +54,7 @@ void main() {
       data: MediaQueryData(size: Size(320, 900), textScaler: TextScaler.linear(2)),
       child: HomeScreen(),
     ));
-    for (final label in ['Check cassava', 'Check maize', 'Nearby help']) {
+    for (final label in ['Check a plant', 'Library', 'Nearby help']) {
       final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
       expect(paragraph.didExceedMaxLines, isFalse, reason: label);
     }

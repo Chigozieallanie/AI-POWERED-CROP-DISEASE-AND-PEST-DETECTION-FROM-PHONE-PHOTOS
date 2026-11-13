@@ -2,20 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../domain/models.dart';
 import '../widgets/common.dart';
 
 const maxLeaves = 6;
 
 class CaptureSession {
-  CaptureSession(this.crop, this.paths);
-  final Crop crop;
+  CaptureSession(this.paths);
   final List<String> paths;
 }
 
 class CaptureScreen extends StatefulWidget {
-  const CaptureScreen({super.key, required this.crop, this.initialPaths = const []});
-  final Crop crop;
+  const CaptureScreen({super.key, this.initialPaths = const []});
   final List<String> initialPaths;
 
   @override
@@ -58,7 +55,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       );
       if (proceed != true) return;
     }
-    if (mounted) context.push('/check', extra: CaptureSession(widget.crop, List.of(_paths)));
+    if (mounted) context.push('/check', extra: CaptureSession(List.of(_paths)));
   }
 
   @override
@@ -66,7 +63,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final full = _paths.length >= maxLeaves;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.crop.label}: photograph leaves')),
+      appBar: AppBar(title: const Text('Photograph leaves')),
       body: Column(children: [
         Expanded(
           child: ListView(
@@ -74,7 +71,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
             children: [
               Text(full ? 'All $maxLeaves leaves taken' : 'Leaf ${_paths.length + 1} of $maxLeaves', style: text.headlineSmall),
               const SizedBox(height: 4),
-              const Text('Use leaves from the same plant. Let one leaf fill the photo.'),
+              const Text('Cassava or maize. Use leaves from the same plant and let one leaf fill the photo.'),
               const SizedBox(height: 16),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (var i = 0; i < _paths.length; i++)

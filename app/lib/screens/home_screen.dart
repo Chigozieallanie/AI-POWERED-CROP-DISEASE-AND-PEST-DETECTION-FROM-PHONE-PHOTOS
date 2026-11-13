@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../domain/models.dart';
+import '../app.dart';
 import '../providers.dart';
 import '../theme.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
-import '../widgets/crop_chooser.dart';
 import '../widgets/tool_tile.dart';
 import 'history_screen.dart';
 
@@ -17,10 +16,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scans = ref.watch(scansProvider);
-    final settings = ref.read(settingsProvider.notifier);
     final text = Theme.of(context).textTheme;
-
-    void startScan(Crop crop) => context.push(settings.guideDone ? '/capture/${crop.name}' : '/guide/${crop.name}');
 
     return Scaffold(
       body: SafeArea(
@@ -48,19 +44,19 @@ class HomeScreen extends ConsumerWidget {
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     child: ToolTile(
-                      icon: Icons.grass_rounded,
-                      label: 'Check cassava',
+                      icon: Icons.document_scanner_rounded,
+                      label: 'Check a plant',
                       circleColor: BrandColors.leafLight.withValues(alpha: 0.35),
-                      onTap: () => startScan(Crop.cassava),
+                      onTap: () => startScan(context, ref),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: ToolTile(
-                      icon: Icons.agriculture_rounded,
-                      label: 'Check maize',
+                      icon: Icons.menu_book_rounded,
+                      label: 'Library',
                       circleColor: const Color(0xFFFFE07A),
-                      onTap: () => startScan(Crop.maize),
+                      onTap: () => context.go('/library'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -74,7 +70,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ]),
                 const SizedBox(height: 16),
-                _HeroCard(onStart: () => showCropChooser(context, guideDone: settings.guideDone)),
+                _HeroCard(onStart: () => startScan(context, ref)),
                 if (scans.isNotEmpty) ...[
                   const SectionTitle('Recent checks'),
                   for (final scan in scans.take(3))
@@ -119,7 +115,7 @@ class _HeroCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Take a clear photo of a sick leaf. Get an answer and what to do.',
+              'Take clear photos of sick leaves. PlatCare finds the crop and the problem.',
               style: text.bodyMedium?.copyWith(color: Colors.white70),
             ),
             const SizedBox(height: 14),

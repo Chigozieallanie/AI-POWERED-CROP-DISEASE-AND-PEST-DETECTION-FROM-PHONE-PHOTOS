@@ -25,11 +25,9 @@ void main() {
     expect(picked, 2);
   });
 
-  testWidgets('scan opens the crop chooser and goes to the guide first', (tester) async {
+  testWidgets('scan goes straight to the guide first, with no crop question', (tester) async {
     await pumpRouter(tester, location: '/home');
     await tester.tap(find.byKey(PlatNavBar.scanKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Maize')));
     await tester.pumpAndSettle();
     expect(find.byType(PhotoGuideScreen), findsOneWidget);
   });
@@ -38,14 +36,12 @@ void main() {
     await pumpRouter(tester, location: '/home', prefs: {'welcome_done': true, 'guide_done': true});
     await tester.tap(find.byKey(PlatNavBar.scanKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Cassava')));
-    await tester.pumpAndSettle();
     expect(find.byType(CaptureScreen), findsOneWidget);
   });
 
   testWidgets('back from Library returns to Home', (tester) async {
     await pumpRouter(tester, location: '/home');
-    await tester.tap(find.byIcon(Icons.menu_book_rounded));
+    await tester.tap(find.descendant(of: find.byType(PlatNavBar), matching: find.byIcon(Icons.menu_book_rounded)));
     await tester.pumpAndSettle();
     expect(find.byType(LibraryScreen), findsOneWidget);
     await tester.binding.handlePopRoute();

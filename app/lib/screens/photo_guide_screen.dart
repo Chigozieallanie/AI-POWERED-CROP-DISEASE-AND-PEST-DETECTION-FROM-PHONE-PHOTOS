@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../domain/models.dart';
 import '../providers.dart';
 
 class PhotoGuideScreen extends ConsumerStatefulWidget {
-  const PhotoGuideScreen({super.key, required this.crop});
-  final Crop crop;
+  const PhotoGuideScreen({super.key});
 
   @override
   ConsumerState<PhotoGuideScreen> createState() => _PhotoGuideScreenState();
@@ -26,7 +24,7 @@ class _PhotoGuideScreenState extends ConsumerState<PhotoGuideScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Photo tips: ${widget.crop.label}')),
+      appBar: AppBar(title: const Text('Photo tips')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -40,7 +38,7 @@ class _PhotoGuideScreenState extends ConsumerState<PhotoGuideScreen> {
           FilledButton(
             onPressed: () async {
               if (_dontShowAgain) await ref.read(settingsProvider.notifier).finishGuide();
-              if (context.mounted) context.pushReplacement('/capture/${widget.crop.name}');
+              if (context.mounted) context.pushReplacement('/capture');
             },
             child: const Text('Continue'),
           ),

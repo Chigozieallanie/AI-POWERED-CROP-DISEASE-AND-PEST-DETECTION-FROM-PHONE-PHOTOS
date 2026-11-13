@@ -27,12 +27,13 @@ class FakeContent implements ContentRepository {
   List<String> districts() => const [];
 }
 
-Future<List<Override>> _overrides(Map<String, Object> prefs) async {
+Future<List<Override>> _overrides(Map<String, Object> prefs, [DiagnosisService? engine]) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
   return [
     preferencesProvider.overrideWithValue(preferences),
     contentProvider.overrideWithValue(FakeContent()),
+    if (engine != null) diagnosisProvider.overrideWithValue(engine),
   ];
 }
 
@@ -57,8 +58,9 @@ Future<ProviderContainer> pumpRouter(
   WidgetTester tester, {
   required String location,
   Map<String, Object> prefs = const {'welcome_done': true},
+  DiagnosisService? engine,
 }) async {
-  final container = ProviderContainer(overrides: await _overrides(prefs));
+  final container = ProviderContainer(overrides: await _overrides(prefs, engine));
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CropCheckApp()));
   container.read(routerProvider).go(location);

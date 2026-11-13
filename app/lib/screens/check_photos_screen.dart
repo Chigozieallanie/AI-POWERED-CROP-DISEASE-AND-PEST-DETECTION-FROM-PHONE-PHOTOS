@@ -16,7 +16,7 @@ class CheckPhotosScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckPhotosScreenState extends ConsumerState<CheckPhotosScreen> {
-  final Map<String, PhotoStatus> _status = {};
+  final Map<String, PhotoCheck> _checks = {};
   bool _analysing = false;
   String? _error;
 
@@ -30,14 +30,14 @@ class _CheckPhotosScreenState extends ConsumerState<CheckPhotosScreen> {
     final service = ref.read(diagnosisProvider);
     try {
       for (final path in widget.session.paths) {
-        final check = await service.checkPhoto(widget.session.crop, path);
+        final check = await service.checkPhoto(path);
         if (!mounted) return;
-        setState(() => _status[path] = check.status);
+        setState(() => _checks[path] = check);
       }
-      final accepted = [for (final p in widget.session.paths) if (_status[p] == PhotoStatus.accepted) p];
+      final accepted = [for (final p in widget.session.paths) if (_checks[p]?.status == PhotoStatus.accepted) p];
       if (accepted.isEmpty) return;
       setState(() => _analysing = true);
-      final result = await service.diagnose(widget.session.crop, accepted);
+      final result = await service.diagnose(accepted);
       ref.read(scansProvider.notifier).add(result);
       if (mounted) context.pushReplacement('/result/${result.id}');
     } catch (error) {
@@ -48,8 +48,8 @@ class _CheckPhotosScreenState extends ConsumerState<CheckPhotosScreen> {
   @override
   Widget build(BuildContext context) {
     final paths = widget.session.paths;
-    final done = _status.length == paths.length;
-    final allRejected = done && !_status.values.contains(PhotoStatus.accepted);
+    final done = _checks.length == paths.length;
+    final allRejected = done && !_checks.values.any((c) => c.status == PhotoStatus.accepted);
     return Scaffold(
       appBar: AppBar(title: const Text('Checking photos')),
       body: ListView(
@@ -59,8 +59,8 @@ class _CheckPhotosScreenState extends ConsumerState<CheckPhotosScreen> {
             Card(
               child: ListTile(
                 leading: LeafThumb(path, size: 56),
-                title: Text(_status[path]?.message ?? 'Checking...'),
-                trailing: switch (_status[path]) {
+                title: Text(_label(_checks[path])),
+                trailing: switch (_checks[path]?.status) {
                   null => const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
                   PhotoStatus.accepted => const Icon(Icons.check_circle, color: Colors.green),
                   _ => const Icon(Icons.error_outline, color: Colors.orange),
@@ -74,7 +74,7 @@ class _CheckPhotosScreenState extends ConsumerState<CheckPhotosScreen> {
             const Text('None of the photos could be used. Please retake them.'),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: () => context.pushReplacement('/capture/${widget.session.crop.name}'),
+              onPressed: () => context.pushReplacement('/capture'),
               child: const Text('Retake photos'),
             ),
           ],
@@ -82,4 +82,11 @@ class _CheckPhotosScreenState extends ConsumerState<CheckPhotosScreen> {
       ),
     );
   }
+}
+
+/// "Maize leaf" for accepted photos, otherwise the reason it was not used.
+String _label(PhotoCheck? check) {
+  if (check == null) return 'Checking...';
+  if (check.status == PhotoStatus.accepted && check.crop != null) return '${check.crop!.label} leaf';
+  return check.status.message;
 }

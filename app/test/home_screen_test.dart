@@ -12,7 +12,7 @@ void main() {
   testWidgets('home shows brand header and three tools', (tester) async {
     await pumpApp(tester, const HomeScreen());
     expect(find.byType(BrandWordmark), findsOneWidget);
-    for (final label in ['Check cassava', 'Check maize', 'Nearby help']) {
+    for (final label in ['Check a plant', 'Library', 'Nearby help']) {
       expect(find.text(label), findsOneWidget);
     }
   });
@@ -22,9 +22,9 @@ void main() {
     expect(find.textContaining(RegExp('upgrade|premium|organisation', caseSensitive: false)), findsNothing);
   });
 
-  testWidgets('Check maize starts a maize scan', (tester) async {
+  testWidgets('Check a plant starts a scan', (tester) async {
     await pumpRouter(tester, location: '/home');
-    await tester.tap(find.text('Check maize'));
+    await tester.tap(find.text('Check a plant'));
     await tester.pumpAndSettle();
     expect(find.byType(PhotoGuideScreen), findsOneWidget);
   });
