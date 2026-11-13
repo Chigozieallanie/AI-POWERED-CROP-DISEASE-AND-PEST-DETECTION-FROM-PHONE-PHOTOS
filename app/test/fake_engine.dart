@@ -11,6 +11,9 @@ class FakeEngine implements DiagnosisService {
 
   final Map<String, PhotoCheck> checks;
   final Crop crop;
+
+  /// Every leaf the fake scores gets this problem.
+  final String problem = 'maize_streak_virus';
   final List<(List<String>, Crop?)> diagnoseCalls = [];
 
   /// When set, diagnose waits for it, so tests can look at the check screen.
@@ -40,13 +43,19 @@ class FakeEngine implements DiagnosisService {
     return PlantResult(
       id: 'r${diagnoseCalls.length}',
       crop: crop ?? this.crop,
-      state: VerdictState.healthy,
-      findings: const [],
+      state: leaves == 0 ? VerdictState.notSure : VerdictState.problemFound,
+      findings: leaves == 0
+          ? const []
+          : [Finding(classId: problem, certainty: Certainty.likely, leafCount: leaves, experimental: false)],
       acceptedLeaves: leaves,
       imagePaths: imagePaths,
       modelVersion: 'fake',
       createdAt: DateTime(2026, 12, 1),
       cropDetected: crop == null,
+      leaves: [
+        for (final p in imagePaths)
+          if (checks[p]?.crop != null) LeafReport(path: p, label: problem, score: 0.9),
+      ],
     );
   }
 }
