@@ -9,12 +9,16 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 
 import '../domain/crop_detection.dart';
 import '../domain/models.dart';
+import '../domain/spots.dart';
 import '../domain/verdict.dart';
 import 'services.dart';
 
 // Same starting values as the backend (backend/app/config.py).
 const minSharpness = 30.0;
 const minBrightness = 40.0;
+
+/// Squares per side when locating spots: 6 x 6 = 36 model runs per photo.
+const spotGrid = 6;
 
 class ModelCard {
   ModelCard.fromJson(Map<String, dynamic> json)
@@ -44,11 +48,16 @@ class _Model {
   final ModelCard card;
   final Interpreter interpreter;
 
-  /// Returns (label, calibrated score) for one prepared RGB image.
-  (String, double) top(Float32List input) {
+  /// Calibrated probability for every class.
+  List<double> probabilities(Float32List input) {
     final output = Float32List(card.classes.length);
     interpreter.run(input.buffer.asUint8List(), output.buffer);
-    final probabilities = calibrate(output, card.temperature);
+    return calibrate(output, card.temperature);
+  }
+
+  /// Returns (label, calibrated score) for one prepared RGB image.
+  (String, double) top(Float32List input) {
+    final probabilities = this.probabilities(input);
     var best = 0;
     for (var i = 1; i < probabilities.length; i++) {
       if (probabilities[i] > probabilities[best]) best = i;
@@ -67,10 +76,12 @@ List<double> calibrate(List<double> probabilities, double temperature) {
 
 /// Work done off the main thread: decode, check quality, build model inputs.
 class PreparedPhoto {
-  const PreparedPhoto(this.status, this.gateInput, this.cropInput);
+  const PreparedPhoto(this.status, this.gateInput, this.cropInput, {this.width = 0, this.height = 0});
   final PhotoStatus? status; // Set only when the photo fails the quality check.
   final Float32List? gateInput;
   final Float32List? cropInput;
+  final int width; // Upright photo size, for placing spots.
+  final int height;
 }
 
 class PrepareRequest {
@@ -92,6 +103,8 @@ Future<PreparedPhoto> preparePhoto(PrepareRequest request) async {
     null,
     toModelInput(image, request.gateSize, 1.0),
     toModelInput(image, request.cropSize, request.cropKeep),
+    width: image.width,
+    height: image.height,
   );
 }
 
@@ -239,9 +252,11 @@ class TfliteDiagnosisService implements DiagnosisService {
     ];
     final card = _crops[chosen]!.card;
     final scores = <LeafScore>[];
+    final reports = <LeafReport>[];
     for (final path in used) {
       final (label, score) = await _score(chosen, path);
       scores.add(LeafScore(label, score));
+      reports.add(LeafReport(path: path, label: label, score: score));
     }
     final verdict = plantVerdict(scores, card.thresholds, experimental: card.experimental);
     final now = DateTime.now();
@@ -259,6 +274,45 @@ class TfliteDiagnosisService implements DiagnosisService {
       createdAt: now,
       setAside: crop == null ? leafCrops.length - used.length : 0,
       cropDetected: crop == null,
+      leaves: reports,
+    );
+  }
+
+  /// Covers one square of the leaf at a time with grey and re-runs the model.
+  /// Squares where the score for [label] drops most are where the model sees it.
+  @override
+  Future<List<Spot>> locate(String imagePath, Crop crop, String label) async {
+    final model = _crops[crop]!;
+    final index = model.card.classes.indexOf(label);
+    if (index < 0) return const [];
+    final prepared = await _prepare(imagePath, model.card);
+    final input = prepared.cropInput;
+    if (input == null) return const [];
+    final size = model.card.inputSize;
+    final base = model.probabilities(input)[index];
+    final cell = size / spotGrid;
+    final drops = <double>[];
+    for (var r = 0; r < spotGrid; r++) {
+      for (var c = 0; c < spotGrid; c++) {
+        final covered = Float32List.fromList(input);
+        // Cover the square plus a little margin, so small spots are fully hidden.
+        final y0 = math.max(0, (r * cell - cell / 4).floor()), y1 = math.min(size, ((r + 1) * cell + cell / 4).ceil());
+        final x0 = math.max(0, (c * cell - cell / 4).floor()), x1 = math.min(size, ((c + 1) * cell + cell / 4).ceil());
+        for (var y = y0; y < y1; y++) {
+          for (var x = x0; x < x1; x++) {
+            final i = (y * size + x) * 3;
+            covered[i] = covered[i + 1] = covered[i + 2] = 128;
+          }
+        }
+        drops.add(base - model.probabilities(covered)[index]);
+        // Keep the screen responsive between model runs.
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+    return spotsFromDrops(
+      drops,
+      spotGrid,
+      window: cropWindow(width: prepared.width, height: prepared.height, keep: model.card.centerCrop),
     );
   }
 }

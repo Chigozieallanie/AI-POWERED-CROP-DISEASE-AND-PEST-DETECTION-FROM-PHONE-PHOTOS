@@ -1,3 +1,5 @@
+import 'spots.dart';
+
 enum Crop {
   cassava('Cassava'),
   maize('Maize');
@@ -50,6 +52,17 @@ class Finding {
   final bool experimental;
 }
 
+/// What the crop model said about one leaf photo, and where it saw it.
+class LeafReport {
+  const LeafReport({required this.path, required this.label, required this.score, this.spots = const []});
+  final String path;
+  final String label;
+  final double score;
+  final List<Spot> spots;
+
+  LeafReport withSpots(List<Spot> spots) => LeafReport(path: path, label: label, score: score, spots: spots);
+}
+
 class PlantResult {
   const PlantResult({
     required this.id,
@@ -62,6 +75,7 @@ class PlantResult {
     required this.createdAt,
     this.setAside = 0,
     this.cropDetected = true,
+    this.leaves = const [],
   });
 
   final String id;
@@ -78,6 +92,23 @@ class PlantResult {
 
   /// False when the farmer chose the crop with "Check as …".
   final bool cropDetected;
+
+  /// Each leaf photo that was scored, with its spots once located.
+  final List<LeafReport> leaves;
+
+  PlantResult withLeaves(List<LeafReport> leaves) => PlantResult(
+        id: id,
+        crop: crop,
+        state: state,
+        findings: findings,
+        acceptedLeaves: acceptedLeaves,
+        imagePaths: imagePaths,
+        modelVersion: modelVersion,
+        createdAt: createdAt,
+        setAside: setAside,
+        cropDetected: cropDetected,
+        leaves: leaves,
+      );
 }
 
 enum ClassKind { disease, pest, healthy }

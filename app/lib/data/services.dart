@@ -1,4 +1,5 @@
 import '../domain/models.dart';
+import '../domain/spots.dart';
 
 /// The contract between screens and the engine, from section 6 of the design.
 /// Screens only use these, so the real model engine can replace the demo one.
@@ -12,6 +13,9 @@ abstract class DiagnosisService {
   /// Diagnoses one plant. With [crop] null the crop is picked from the leaves;
   /// with [crop] given (the farmer's correction) that crop's model runs on every leaf photo.
   Future<PlantResult> diagnose(List<String> imagePaths, {Crop? crop});
+
+  /// Where on the photo the [crop] model sees [label]: up to three boxes, strongest first.
+  Future<List<Spot>> locate(String imagePath, Crop crop, String label);
 }
 
 abstract class ContentRepository {

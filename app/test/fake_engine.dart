@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:crop_check/data/services.dart';
 import 'package:crop_check/domain/models.dart';
+import 'package:crop_check/domain/spots.dart';
+import 'package:flutter/painting.dart';
 
 /// Engine for screen tests: each path maps to a check result.
 class FakeEngine implements DiagnosisService {
@@ -19,6 +21,14 @@ class FakeEngine implements DiagnosisService {
 
   @override
   Future<PhotoCheck> checkPhoto(String imagePath) async => checks[imagePath]!;
+
+  final List<String> located = [];
+
+  @override
+  Future<List<Spot>> locate(String imagePath, Crop crop, String label) async {
+    located.add(imagePath);
+    return const [Spot(Rect.fromLTWH(0.2, 0.2, 0.3, 0.3), 1)];
+  }
 
   @override
   Future<PlantResult> diagnose(List<String> imagePaths, {Crop? crop}) async {

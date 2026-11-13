@@ -41,6 +41,7 @@ class ScansNotifier extends Notifier<List<PlantResult>> {
               createdAt: scan.createdAt,
               setAside: result.setAside,
               cropDetected: result.cropDetected,
+              leaves: result.leaves,
             )
           else
             scan,

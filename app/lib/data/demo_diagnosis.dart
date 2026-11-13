@@ -1,5 +1,8 @@
 import '../domain/crop_detection.dart';
+import 'dart:ui';
+
 import '../domain/models.dart';
+import '../domain/spots.dart';
 import '../domain/verdict.dart';
 import 'services.dart';
 
@@ -47,6 +50,16 @@ class DemoDiagnosisService implements DiagnosisService {
       createdAt: now,
       setAside: crop == null ? imagePaths.length - used : 0,
       cropDetected: crop == null,
+      leaves: [
+        for (final p in imagePaths)
+          if (crop != null || _cropOf(p) == chosen) LeafReport(path: p, label: label, score: 0.9),
+      ],
     );
+  }
+
+  @override
+  Future<List<Spot>> locate(String imagePath, Crop crop, String label) async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    return const [Spot(Rect.fromLTWH(0.35, 0.35, 0.3, 0.3), 1)];
   }
 }
