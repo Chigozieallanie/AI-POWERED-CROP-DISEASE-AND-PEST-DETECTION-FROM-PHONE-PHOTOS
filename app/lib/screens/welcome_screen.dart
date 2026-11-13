@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers.dart';
+import '../widgets/brand.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -22,9 +23,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Icon(Icons.eco, size: 64, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 16),
-            Text('Crop Check', style: text.headlineMedium, textAlign: TextAlign.center),
+            Center(child: Image.asset(BrandAssets.mark, width: 120, height: 120)),
+            const SizedBox(height: 8),
+            const Center(child: BrandWordmark(fontSize: 34)),
             const SizedBox(height: 8),
             Text(
               'Take photos of cassava or maize leaves. Find out what the problem may be, what to do, '

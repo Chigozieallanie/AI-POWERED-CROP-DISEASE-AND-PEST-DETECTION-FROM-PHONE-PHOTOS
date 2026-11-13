@@ -41,7 +41,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const AboutListTile(
           icon: Icon(Icons.info_outline),
-          applicationName: 'Crop Check',
+          applicationName: 'PlatCare',
           applicationVersion: '0.1.0',
           aboutBoxChildren: [
             Text('This app can be wrong. It does not replace an extension officer. '

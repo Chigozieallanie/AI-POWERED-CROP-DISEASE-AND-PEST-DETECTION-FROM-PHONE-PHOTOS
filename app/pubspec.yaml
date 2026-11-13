@@ -22,11 +22,33 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true
   assets:
     - assets/content/
+    - assets/brand/
     - assets/models/gate/
     - assets/models/cassava/
     - assets/models/maize/
+
+# Launcher icon and native splash. Regenerate after changing assets/launcher:
+#   dart run flutter_launcher_icons && dart run flutter_native_splash:create
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/launcher/icon.png
+  min_sdk_android: 26
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/launcher/icon_foreground.png
+
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/launcher/splash.png
+  android_12:
+    color: "#FFFFFF"
+    image: assets/launcher/icon_foreground.png
+  ios: false
+  web: false

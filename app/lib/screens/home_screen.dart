@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../domain/models.dart';
 import '../providers.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'history_screen.dart';
 
@@ -20,7 +21,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crop Check'),
+        title: const BrandWordmark(fontSize: 24),
         actions: [IconButton(onPressed: () => context.push('/settings'), icon: const Icon(Icons.settings_outlined))],
       ),
       body: Column(children: [

@@ -15,15 +15,22 @@ import 'screens/photo_guide_screen.dart';
 import 'screens/place_screen.dart';
 import 'screens/result_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final settings = ref.read(settingsProvider.notifier);
   return GoRouter(
-    initialLocation: '/home',
-    redirect: (context, state) =>
-        !settings.welcomeDone && state.matchedLocation != '/welcome' ? '/welcome' : null,
+    initialLocation: '/splash',
+    redirect: (context, state) {
+      final open = {'/splash', '/welcome'};
+      return !settings.welcomeDone && !open.contains(state.matchedLocation) ? '/welcome' : null;
+    },
     routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, _) => SplashScreen(onDone: () => context.go('/home')),
+      ),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _TabScaffold(shell: shell),
@@ -69,7 +76,7 @@ class CropCheckApp extends ConsumerWidget {
           visualDensity: VisualDensity.standard,
         );
     return MaterialApp.router(
-      title: 'Crop Check',
+      title: 'PlatCare',
       theme: theme(Brightness.light),
       darkTheme: theme(Brightness.dark),
       routerConfig: ref.watch(routerProvider),

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="PlatCare app logo dark mode">
+ <title>PlatCare — Dark Mode</title>
+ <desc>Two green leaves framed by four scan corners above the PlatCare wordmark. Fully vector paths.</desc>
+ <defs>
+  <linearGradient id="bigLeaf" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#7DF200"/><stop offset="0.5" stop-color="#4BD500"/><stop offset="1" stop-color="#1FA509"/></linearGradient>
+  <linearGradient id="smallLeaf" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#83F600"/><stop offset="1" stop-color="#24AE08"/></linearGradient>
+  <linearGradient id="careGreen" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#57D800"/><stop offset="1" stop-color="#198F10"/></linearGradient>
+ </defs>
+ <rect x="16" y="16" width="992" height="992" rx="194" fill="#003B2C"/>
+ <!-- Four rounded camera/scan viewfinder corners -->
+ <g fill="none" stroke="#FFFFFF" stroke-width="31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M282 317 V281 Q282 242 321 242 H363"/>
+  <path d="M655 242 H698 Q737 242 737 281 V317"/>
+  <path d="M282 587 V620 Q282 659 321 659 H363"/>
+  <path d="M655 659 H698 Q737 659 737 620 V587"/>
+ </g>
+ <!-- Smaller leaf on the left -->
+ <path fill="url(#smallLeaf)" d="M452 565 C351 554 300 498 306 374 C390 375 450 409 477 475 C460 507 454 539 452 565 Z"/>
+ <!-- Larger leaf on the right -->
+ <path fill="url(#bigLeaf)" d="M463 605 C464 466 570 365 735 361 C739 515 643 606 463 605 Z"/>
+ <!-- Narrow negative-space veins and stem -->
+ <path d="M470 606 C485 524 561 445 677 399 C599 457 544 525 502 604 Z" fill="#003B2C"/>
+ <path d="M453 549 C431 494 402 449 347 412 C388 436 430 464 462 513 Z" fill="#003B2C"/>
+ <path d="M470 630 C465 597 468 561 475 532" fill="none" stroke="#27B60A" stroke-width="9" stroke-linecap="round"/>
+ <!-- Font glyphs embedded as outlines: no font installation required -->
+ <g><path d="M111 0H419V512H695C1030 512 1244 701 1244 1001C1244 1301 1034 1490 699 1490H111ZM419 770V1232H679C842 1232 943 1143 943 1001C943 859 842 770 679 770Z" fill="#FFFFFF" transform="translate(270.018 818) scale(0.0610352 -0.0610352)"/><path d="M399 1490H104V0H399Z" fill="#FFFFFF" transform="translate(346.436 818) scale(0.0610352 -0.0610352)"/><path d="M427 -18C589 -18 680 46 736 149H740V0H1028V716C1028 942 862 1078 573 1078C283 1078 111 940 98 722H375C382 803 454 859 564 859C672 859 737 805 737 727V720C737 652 669 643 476 624C256 604 64 536 64 298C64 87 216 -18 427 -18ZM509 187C410 187 346 231 346 306C346 390 426 429 527 444C622 459 705 473 739 492V386C739 272 651 187 509 187Z" fill="#FFFFFF" transform="translate(374.637 818) scale(0.0610352 -0.0610352)"/><path d="M711 1056H495V1344H200V1056H18V825H200V280C200 88 307 0 539 0H711V231H598C518 231 495 254 495 326V825H711Z" fill="#FFFFFF" transform="translate(441.229 818) scale(0.0610352 -0.0610352)"/><path d="M771 -24C1120 -24 1380 191 1427 523H1117C1079 348 951 248 775 248C521 248 373 441 373 744C373 1049 522 1242 775 1242C952 1242 1081 1141 1116 965H1427C1380 1298 1120 1514 771 1514C361 1514 63 1220 63 744C63 271 362 -24 771 -24Z" fill="url(#careGreen)" transform="translate(484.810 818) scale(0.0610352 -0.0610352)"/><path d="M427 -18C589 -18 680 46 736 149H740V0H1028V716C1028 942 862 1078 573 1078C283 1078 111 940 98 722H375C382 803 454 859 564 859C672 859 737 805 737 727V720C737 652 669 643 476 624C256 604 64 536 64 298C64 87 216 -18 427 -18ZM509 187C410 187 346 231 346 306C346 390 426 429 527 444C622 459 705 473 739 492V386C739 272 651 187 509 187Z" fill="url(#careGreen)" transform="translate(573.069 818) scale(0.0610352 -0.0610352)"/><path d="M104 0H399V572C399 731 488 815 609 815C659 815 714 811 736 810V1061C712 1062 683 1063 649 1063C510 1063 430 1003 391 876H388V1056H104Z" fill="url(#careGreen)" transform="translate(639.661 818) scale(0.0610352 -0.0610352)"/><path d="M586 -24C842 -24 1046 122 1085 332H816C789 250 710 197 595 197C440 197 350 298 345 454H1096V533C1096 855 887 1080 576 1080C273 1080 58 849 58 527C58 206 266 -24 586 -24ZM347 642C363 774 450 856 582 856C715 856 803 774 818 642Z" fill="url(#careGreen)" transform="translate(683.792 818) scale(0.0610352 -0.0610352)"/></g>
+</svg>
