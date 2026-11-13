@@ -69,14 +69,6 @@ class _SplashScreenState extends State<SplashScreen>
               ),
               const SizedBox(height: 28),
               const BrandWordmark(fontSize: 40),
-              const SizedBox(height: 10),
-              Text(
-                'Check cassava and maize leaves',
-                textAlign: TextAlign.center,
-                style: text.titleMedium?.copyWith(
-                  color: BrandColors.ink.withValues(alpha: 0.7),
-                ),
-              ),
               const Spacer(flex: 4),
               Row(
                 mainAxisSize: MainAxisSize.min,

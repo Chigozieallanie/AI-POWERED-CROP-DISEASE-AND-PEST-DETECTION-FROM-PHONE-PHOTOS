@@ -9,7 +9,7 @@ void main() {
 
     expect(find.byKey(SplashScreen.logoKey), findsOneWidget);
     expect(find.text('PlatCare'), findsOneWidget);
-    expect(find.text('Check cassava and maize leaves'), findsOneWidget);
+    expect(find.text('Check cassava and maize leaves'), findsNothing);
     expect(find.text('Works without internet'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1000));
@@ -30,7 +30,6 @@ void main() {
     for (final finder in [
       find.byKey(SplashScreen.logoKey),
       find.text('PlatCare'),
-      find.text('Check cassava and maize leaves'),
       find.text('Works without internet'),
     ]) {
       expect(tester.getCenter(finder).dx, moreOrLessEquals(screenCentre, epsilon: 12), reason: '$finder');
