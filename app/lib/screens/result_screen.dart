@@ -121,6 +121,8 @@ class ResultScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
+              _CropNote(scan: scan),
+              const SizedBox(height: 12),
               ...body,
               const SizedBox(height: 16),
               Text('Checked ${formatDate(scan.createdAt)} · model ${scan.modelVersion}', style: text.bodySmall),
@@ -129,5 +131,57 @@ class ResultScreen extends ConsumerWidget {
         ),
       ]),
     );
+  }
+}
+
+/// Which crop was found, any photos set aside, and a one-tap correction.
+class _CropNote extends ConsumerStatefulWidget {
+  const _CropNote({required this.scan});
+  final PlantResult scan;
+
+  @override
+  ConsumerState<_CropNote> createState() => _CropNoteState();
+}
+
+class _CropNoteState extends ConsumerState<_CropNote> {
+  bool _busy = false;
+
+  Future<void> _recheck(Crop crop) async {
+    setState(() => _busy = true);
+    try {
+      final result = await ref.read(diagnosisProvider).diagnose(widget.scan.imagePaths, crop: crop);
+      ref.read(scansProvider.notifier).replace(widget.scan.id, result);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('The check could not be redone.')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scan = widget.scan;
+    final other = Crop.values.firstWhere((c) => c != scan.crop);
+    final text = Theme.of(context).textTheme;
+    final hadLeaves = scan.acceptedLeaves + scan.setAside > 0;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (scan.cropDetected) Text('Crop found automatically', style: text.bodyMedium),
+      if (scan.setAside > 0)
+        Text(
+          '${scan.setAside} ${scan.setAside == 1 ? 'photo' : 'photos'} looked like '
+          '${other.label.toLowerCase()} and ${scan.setAside == 1 ? 'was' : 'were'} set aside.',
+          style: text.bodyMedium,
+        ),
+      if (hadLeaves)
+        TextButton.icon(
+          onPressed: _busy ? null : () => _recheck(other),
+          icon: _busy
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.swap_horiz_rounded),
+          label: Text('Not ${scan.crop.label.toLowerCase()}? Check as ${other.label.toLowerCase()}'),
+        ),
+    ]);
   }
 }
