@@ -101,3 +101,16 @@ def test_sync_to_other_organisation_farmer_not_found():
     farmer = add_farmer(uow)
     with pytest.raises(NotFound):
         SyncScan(uow)(OTHER_ORG, farmer.id, scan())
+
+
+def test_update_checks_farmer_before_phone():
+    uow = FakeFieldworkUnitOfWork()
+    farmer = add_farmer(uow)
+
+    def reject_phone(raw: str) -> str:
+        raise AssertionError("phone must not be checked for another organisation's farmer")
+
+    bad = FarmerData(name="x", phone="12ab567", village=None, district=None, notes=None)
+    for farmer_id in (farmer.id, 999):
+        with pytest.raises(NotFound):
+            SaveFarmer(uow, reject_phone)(OTHER_ORG, bad, farmer_id)

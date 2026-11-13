@@ -50,7 +50,14 @@ def model_pack_key(name: str, version: str) -> str:
     return f"packs/model/{name}-{version}.zip"
 
 
+# Fields the API needs to load a model. A card without them would stop the API starting.
+REQUIRED_CARD_FIELDS = ("name", "version", "input_size", "classes", "temperature", "thresholds")
+
+
 def check_model(card: dict, actual_sha: str, model_label: str) -> None:
+    for field in REQUIRED_CARD_FIELDS:
+        if field not in card:
+            raise ValueError(f"{model_label}: model card is missing {field}")
     version_key(card["version"])
     declared = card.get("sha256")
     if declared and declared != actual_sha:

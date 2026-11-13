@@ -98,7 +98,10 @@ class FakeModelFiles:
         self.installed.append(name)
 
 
-CARD = {"name": "maize", "version": "0.3.0", "sha256": "modelsha", "metrics": {"acc": 0.97}}
+CARD = {
+    "name": "maize", "version": "0.3.0", "sha256": "modelsha", "metrics": {"acc": 0.97},
+    "input_size": 224, "classes": ["healthy"], "temperature": 1.0, "thresholds": {"healthy": 0.8},
+}
 
 
 def test_publish_model_installs_packs_and_retires_previous():
@@ -149,3 +152,13 @@ def test_latest_packs():
     uow = FakeDistributionUnitOfWork()
     uow.packs.rows = [pack("model", "gate", "0.1.0"), pack("model", "gate", "0.2.0", id=2)]
     assert [p.id for p in LatestPacks(uow)("1.0.0")] == [2]
+
+
+@pytest.mark.parametrize("missing", ["input_size", "classes", "temperature", "thresholds"])
+def test_publish_model_rejects_incomplete_card(missing):
+    full = {**CARD, "input_size": 224, "classes": ["healthy"], "temperature": 1.0, "thresholds": {"healthy": 0.8}}
+    card = {k: v for k, v in full.items() if k != missing}
+    uow, files = FakeDistributionUnitOfWork(), FakeModelFiles(card, "modelsha")
+    with pytest.raises(ValueError, match=f"model card is missing {missing}"):
+        PublishModel(uow, files)("/src")
+    assert files.zipped == [] and files.installed == [] and uow.packs.rows == []

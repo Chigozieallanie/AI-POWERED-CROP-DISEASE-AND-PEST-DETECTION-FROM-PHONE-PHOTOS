@@ -35,13 +35,15 @@ class SaveFarmer:
         self.normalise = normalise
 
     def __call__(self, access: WorkerAccess, data: FarmerData, farmer_id: int | None = None) -> FarmerRecord:
-        if data.phone:
-            data = replace(data, phone=self.normalise(data.phone))
         with self.uow:
+            # The farmer is checked first, so another organisation's farmer is always "not found".
+            if farmer_id is not None:
+                own_farmer(self.uow, access, farmer_id)
+            if data.phone:
+                data = replace(data, phone=self.normalise(data.phone))
             if farmer_id is None:
                 farmer = self.uow.farmers.add(access.tenant_id, access.worker_id, data)
             else:
-                own_farmer(self.uow, access, farmer_id)
                 farmer = self.uow.farmers.update(farmer_id, data)
             self.uow.commit()
         return farmer
