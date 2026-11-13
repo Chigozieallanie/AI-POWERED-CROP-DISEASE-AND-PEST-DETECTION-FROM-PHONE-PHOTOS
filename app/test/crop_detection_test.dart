@@ -39,4 +39,8 @@ void main() {
     expect((r.setAside, r.cropDetected), (0, true));
     expect(const PhotoCheck(PhotoStatus.accepted, crop: Crop.maize).crop, Crop.maize);
   });
+
+  test('a non-crop leaf is told which crops are supported', () {
+    expect(PhotoStatus.notLeaf.message, 'Not a cassava or maize leaf. Retake with one of those.');
+  });
 }

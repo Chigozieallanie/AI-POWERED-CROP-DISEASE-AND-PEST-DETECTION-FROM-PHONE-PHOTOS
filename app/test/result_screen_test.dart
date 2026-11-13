@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:crop_check/app.dart';
 import 'package:crop_check/domain/models.dart';
 import 'package:crop_check/providers.dart';
@@ -40,7 +42,7 @@ void main() {
 
   testWidgets('set-aside note appears', (tester) async {
     await _open(tester, _result(setAside: 2));
-    expect(find.text('2 photos looked like cassava and were set aside.'), findsOneWidget);
+    expect(find.text('2 photos looked like cassava and were not used.'), findsOneWidget);
   });
 
   testWidgets('correction re-runs as the other crop and replaces the result', (tester) async {
@@ -57,5 +59,32 @@ void main() {
   testWidgets('no correction button when no photo was a leaf', (tester) async {
     await _open(tester, _result(accepted: 0));
     expect(find.textContaining('Check as'), findsNothing);
+  });
+
+  testWidgets('correction keeps the original scan time', (tester) async {
+    final (container, _) = await _open(tester, _result());
+    await tester.tap(find.text('Not maize? Check as cassava'));
+    await tester.pumpAndSettle();
+    expect(container.read(scansProvider).single.createdAt, DateTime(2026, 11, 13));
+  });
+
+  testWidgets('correction is saved even if the farmer leaves the screen', (tester) async {
+    final (container, engine) = await _open(tester, _result());
+    engine.hold = Completer<void>();
+    await tester.tap(find.text('Not maize? Check as cassava'));
+    await tester.pump();
+    container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    engine.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(container.read(scansProvider).single.crop, Crop.cassava);
+  });
+
+  testWidgets('after a correction the farmer can go back to automatic', (tester) async {
+    final (_, engine) = await _open(tester, _result(detected: false));
+    await tester.tap(find.text('Find the crop automatically'));
+    await tester.pumpAndSettle();
+    final (_, crop) = engine.diagnoseCalls.single;
+    expect(crop, isNull);
   });
 }

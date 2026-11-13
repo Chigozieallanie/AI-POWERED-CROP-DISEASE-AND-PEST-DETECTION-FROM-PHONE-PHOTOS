@@ -146,11 +146,15 @@ class _CropNote extends ConsumerStatefulWidget {
 class _CropNoteState extends ConsumerState<_CropNote> {
   bool _busy = false;
 
-  Future<void> _recheck(Crop crop) async {
+  /// Re-runs with [crop], or detects the crop again when [crop] is null.
+  Future<void> _recheck(Crop? crop) async {
+    // Read before awaiting, so the result is saved even if the farmer leaves this screen.
+    final engine = ref.read(diagnosisProvider);
+    final scans = ref.read(scansProvider.notifier);
     setState(() => _busy = true);
     try {
-      final result = await ref.read(diagnosisProvider).diagnose(widget.scan.imagePaths, crop: crop);
-      ref.read(scansProvider.notifier).replace(widget.scan.id, result);
+      final result = await engine.diagnose(widget.scan.imagePaths, crop: crop);
+      scans.replace(widget.scan.id, result);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('The check could not be redone.')));
@@ -171,16 +175,19 @@ class _CropNoteState extends ConsumerState<_CropNote> {
       if (scan.setAside > 0)
         Text(
           '${scan.setAside} ${scan.setAside == 1 ? 'photo' : 'photos'} looked like '
-          '${other.label.toLowerCase()} and ${scan.setAside == 1 ? 'was' : 'were'} set aside.',
+          '${other.label.toLowerCase()} and ${scan.setAside == 1 ? 'was' : 'were'} not used.',
           style: text.bodyMedium,
         ),
       if (hadLeaves)
         TextButton.icon(
-          onPressed: _busy ? null : () => _recheck(other),
+          // After a correction, the way back is the automatic answer, not a second correction.
+          onPressed: _busy ? null : () => _recheck(scan.cropDetected ? other : null),
           icon: _busy
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.swap_horiz_rounded),
-          label: Text('Not ${scan.crop.label.toLowerCase()}? Check as ${other.label.toLowerCase()}'),
+          label: Text(scan.cropDetected
+              ? 'Not ${scan.crop.label.toLowerCase()}? Check as ${other.label.toLowerCase()}'
+              : 'Find the crop automatically'),
         ),
     ]);
   }

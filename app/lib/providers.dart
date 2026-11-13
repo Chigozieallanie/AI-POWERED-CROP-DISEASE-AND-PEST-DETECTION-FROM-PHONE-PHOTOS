@@ -38,7 +38,7 @@ class ScansNotifier extends Notifier<List<PlantResult>> {
               acceptedLeaves: result.acceptedLeaves,
               imagePaths: result.imagePaths,
               modelVersion: result.modelVersion,
-              createdAt: result.createdAt,
+              createdAt: scan.createdAt,
               setAside: result.setAside,
               cropDetected: result.cropDetected,
             )

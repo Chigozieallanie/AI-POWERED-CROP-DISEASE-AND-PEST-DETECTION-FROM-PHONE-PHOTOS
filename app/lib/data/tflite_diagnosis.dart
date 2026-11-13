@@ -156,12 +156,6 @@ Float32List toModelInput(img.Image image, int size, double keep) {
   return input;
 }
 
-/// What the leaf check said about one photo, plus its prepared model inputs.
-class _Leaf {
-  const _Leaf(this.decision, [this.cropInput]);
-  final LeafDecision decision;
-  final Float32List? cropInput;
-}
 
 /// Runs the three models on the phone, with no internet needed.
 class TfliteDiagnosisService implements DiagnosisService {
@@ -169,7 +163,8 @@ class TfliteDiagnosisService implements DiagnosisService {
 
   final _Model _gate;
   final Map<Crop, _Model> _crops;
-  final Map<String, _Leaf> _leaves = {};
+  // Only small results are cached; prepared images (about 0.6 MB each) are not kept.
+  final Map<String, LeafDecision> _leaves = {};
   final Map<String, (String, double)> _cropScores = {};
 
   static Future<TfliteDiagnosisService> load(AssetBundle bundle) async {
@@ -186,10 +181,6 @@ class TfliteDiagnosisService implements DiagnosisService {
       await model('gate'),
       {Crop.cassava: await model('cassava'), Crop.maize: await model('maize')},
     );
-    final cards = service._crops.values.map((m) => (m.card.inputSize, m.card.centerCrop)).toSet();
-    if (cards.length != 1) {
-      throw StateError('Crop models need the same input size and centre crop; got $cards');
-    }
     return service;
   }
 
@@ -199,48 +190,57 @@ class TfliteDiagnosisService implements DiagnosisService {
   String get modelVersions =>
       'gate ${_gate.card.version}, cassava ${_crops[Crop.cassava]!.card.version}, maize ${_crops[Crop.maize]!.card.version}';
 
-  /// Quality check and leaf check for one photo. Cached, so each photo is read once.
-  Future<_Leaf> _examine(String path) async {
-    final cached = _leaves[path];
-    if (cached != null) return cached;
-    // Both crop models share input size and centre crop (checked in load).
-    final card = _crops[Crop.cassava]!.card;
-    final prepared = await Isolate.run(
-      () => preparePhoto(PrepareRequest(path, _gate.card.inputSize, card.inputSize, card.centerCrop)),
-    );
-    final _Leaf leaf;
-    if (prepared.status != null) {
-      leaf = _Leaf(LeafDecision(prepared.status!));
-    } else {
-      final (gateLabel, gateScore) = _gate.top(prepared.gateInput!);
-      leaf = _Leaf(decideLeaf(gateLabel, gateScore), prepared.cropInput);
-    }
-    return _leaves[path] = leaf;
+  Future<PreparedPhoto> _prepare(String path, ModelCard card) {
+    final gateSize = _gate.card.inputSize;
+    return Isolate.run(() => preparePhoto(PrepareRequest(path, gateSize, card.inputSize, card.centerCrop)));
   }
 
-  (String, double) _score(Crop crop, String path, Float32List input) =>
-      _cropScores.putIfAbsent('${crop.name}|$path', () => _crops[crop]!.top(input));
+  /// Quality check and leaf check for one photo. Cached, so each photo is checked once.
+  Future<LeafDecision> _examine(String path) async {
+    final cached = _leaves[path];
+    if (cached != null) return cached;
+    final prepared = await _prepare(path, _crops[Crop.cassava]!.card);
+    final LeafDecision decision;
+    if (prepared.status != null) {
+      decision = LeafDecision(prepared.status!);
+    } else {
+      final (gateLabel, gateScore) = _gate.top(prepared.gateInput!);
+      decision = decideLeaf(gateLabel, gateScore);
+    }
+    return _leaves[path] = decision;
+  }
+
+  /// The crop model's answer for one photo. The photo is read again here rather than
+  /// keeping its prepared image in memory; answers are cached.
+  Future<(String, double)> _score(Crop crop, String path) async {
+    final key = '${crop.name}|$path';
+    final cached = _cropScores[key];
+    if (cached != null) return cached;
+    final model = _crops[crop]!;
+    final prepared = await _prepare(path, model.card);
+    return _cropScores[key] = model.top(prepared.cropInput!);
+  }
 
   @override
   Future<PhotoCheck> checkPhoto(String imagePath) async {
     final leaf = await _examine(imagePath);
-    return PhotoCheck(leaf.decision.status, crop: leaf.decision.crop);
+    return PhotoCheck(leaf.status, crop: leaf.crop);
   }
 
   @override
   Future<PlantResult> diagnose(List<String> imagePaths, {Crop? crop}) async {
-    final leaves = <String, _Leaf>{for (final path in imagePaths) path: await _examine(path)};
-    final leafCrops = [for (final l in leaves.values) if (l.decision.crop != null) l.decision.crop!];
+    final leaves = <String, LeafDecision>{for (final path in imagePaths) path: await _examine(path)};
+    final leafCrops = [for (final l in leaves.values) if (l.crop != null) l.crop!];
     final chosen = crop ?? pickCrop(leafCrops) ?? Crop.cassava;
     // Detected: only leaves of the chosen crop. Corrected: every leaf photo.
     final used = [
       for (final MapEntry(key: path, value: leaf) in leaves.entries)
-        if (leaf.decision.crop != null && (crop != null || leaf.decision.crop == chosen)) (path, leaf),
+        if (leaf.crop != null && (crop != null || leaf.crop == chosen)) path,
     ];
     final card = _crops[chosen]!.card;
     final scores = <LeafScore>[];
-    for (final (path, leaf) in used) {
-      final (label, score) = _score(chosen, path, leaf.cropInput!);
+    for (final path in used) {
+      final (label, score) = await _score(chosen, path);
       scores.add(LeafScore(label, score));
     }
     final verdict = plantVerdict(scores, card.thresholds, experimental: card.experimental);

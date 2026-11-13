@@ -71,7 +71,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
             children: [
               Text(full ? 'All $maxLeaves leaves taken' : 'Leaf ${_paths.length + 1} of $maxLeaves', style: text.headlineSmall),
               const SizedBox(height: 4),
-              const Text('Cassava or maize. Use leaves from the same plant and let one leaf fill the photo.'),
+              const Text('Photograph cassava or maize leaves from the same plant. Let one leaf fill the photo.'),
               const SizedBox(height: 16),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (var i = 0; i < _paths.length; i++)

@@ -10,7 +10,7 @@ enum PhotoStatus {
   accepted('Looks good'),
   tooBlurry('Too blurry. Hold the phone still and retake.'),
   tooDark('Too dark. Retake in daylight.'),
-  notLeaf('This does not look like a leaf.'),
+  notLeaf('Not a cassava or maize leaf. Retake with one of those.'),
   wrongCrop('This looks like a different crop.');
 
   const PhotoStatus(this.message);
