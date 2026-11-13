@@ -19,9 +19,12 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _scan =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _scan = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
   late final Timer _timer;
 
   @override
@@ -43,36 +46,58 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(flex: 3),
-            SizedBox(
-              key: SplashScreen.logoKey,
-              width: 220,
-              height: 220,
-              child: Stack(children: [
-                Image.asset(BrandAssets.mark, width: 220, height: 220),
-                AnimatedBuilder(
-                  animation: _scan,
-                  builder: (context, _) => _ScanLine(progress: Curves.easeInOut.transform(_scan.value)),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            children: [
+              const Spacer(flex: 3),
+              SizedBox(
+                key: SplashScreen.logoKey,
+                width: 220,
+                height: 220,
+                child: Stack(
+                  children: [
+                    Image.asset(BrandAssets.mark, width: 220, height: 220),
+                    AnimatedBuilder(
+                      animation: _scan,
+                      builder: (context, _) => _ScanLine(
+                        progress: Curves.easeInOut.transform(_scan.value),
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
-            const SizedBox(height: 28),
-            const BrandWordmark(fontSize: 40),
-            const SizedBox(height: 10),
-            Text(
-              'Check cassava and maize leaves',
-              style: text.titleMedium?.copyWith(color: BrandColors.ink.withValues(alpha: 0.7)),
-            ),
-            const Spacer(flex: 4),
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.wifi_off_rounded, size: 18, color: BrandColors.leafDark),
-              const SizedBox(width: 6),
-              Text('Works without internet', style: text.bodyMedium?.copyWith(color: BrandColors.leafDark)),
-            ]),
-            const SizedBox(height: 28),
-          ],
+              ),
+              const SizedBox(height: 28),
+              const BrandWordmark(fontSize: 40),
+              const SizedBox(height: 10),
+              Text(
+                'Check cassava and maize leaves',
+                textAlign: TextAlign.center,
+                style: text.titleMedium?.copyWith(
+                  color: BrandColors.ink.withValues(alpha: 0.7),
+                ),
+              ),
+              const Spacer(flex: 4),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.wifi_off_rounded,
+                    size: 18,
+                    color: BrandColors.leafDark,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Works without internet',
+                    style: text.bodyMedium?.copyWith(
+                      color: BrandColors.leafDark,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 28),
+            ],
+          ),
         ),
       ),
     );
@@ -95,26 +120,36 @@ class _ScanLine extends StatelessWidget {
       right: size * 0.2,
       top: y - 34,
       child: IgnorePointer(
-        child: Column(children: [
-          Container(
-            height: 32,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [BrandColors.leafLight.withValues(alpha: 0), BrandColors.leafLight.withValues(alpha: 0.35)],
+        child: Column(
+          children: [
+            Container(
+              height: 32,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    BrandColors.leafLight.withValues(alpha: 0),
+                    BrandColors.leafLight.withValues(alpha: 0.35),
+                  ],
+                ),
               ),
             ),
-          ),
-          Container(
-            height: 3,
-            decoration: BoxDecoration(
-              color: BrandColors.leaf,
-              borderRadius: BorderRadius.circular(2),
-              boxShadow: [BoxShadow(color: BrandColors.leaf.withValues(alpha: 0.6), blurRadius: 8)],
+            Container(
+              height: 3,
+              decoration: BoxDecoration(
+                color: BrandColors.leaf,
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: [
+                  BoxShadow(
+                    color: BrandColors.leaf.withValues(alpha: 0.6),
+                    blurRadius: 8,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
