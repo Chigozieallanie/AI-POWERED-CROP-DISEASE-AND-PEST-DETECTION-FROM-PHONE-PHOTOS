@@ -18,6 +18,8 @@ import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme.dart';
+import 'widgets/crop_chooser.dart';
+import 'widgets/nav_bar.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final settings = ref.read(settingsProvider.notifier);
@@ -25,42 +27,86 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/splash',
     redirect: (context, state) {
       final open = {'/splash', '/welcome'};
-      return !settings.welcomeDone && !open.contains(state.matchedLocation) ? '/welcome' : null;
+      return !settings.welcomeDone && !open.contains(state.matchedLocation)
+          ? '/welcome'
+          : null;
     },
     routes: [
       GoRoute(
         path: '/splash',
-        builder: (context, _) => SplashScreen(onDone: () => context.go('/home')),
+        builder: (context, _) =>
+            SplashScreen(onDone: () => context.go('/home')),
       ),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _TabScaffold(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/history', builder: (_, _) => const HistoryScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/library', builder: (_, _) => const LibraryScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/help', builder: (_, _) => const NearbyScreen())]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/history',
+                builder: (_, _) => const HistoryScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/library',
+                builder: (_, _) => const LibraryScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/help', builder: (_, _) => const NearbyScreen()),
+            ],
+          ),
         ],
       ),
       GoRoute(
         path: '/guide/:crop',
-        builder: (_, state) => PhotoGuideScreen(crop: Crop.values.byName(state.pathParameters['crop']!)),
+        builder: (_, state) => PhotoGuideScreen(
+          crop: Crop.values.byName(state.pathParameters['crop']!),
+        ),
       ),
       GoRoute(
         path: '/capture/:crop',
-        builder: (_, state) => CaptureScreen(crop: Crop.values.byName(state.pathParameters['crop']!)),
+        builder: (_, state) => CaptureScreen(
+          crop: Crop.values.byName(state.pathParameters['crop']!),
+        ),
       ),
       GoRoute(
         path: '/check',
-        builder: (_, state) => CheckPhotosScreen(session: state.extra! as CaptureSession),
+        builder: (_, state) =>
+            CheckPhotosScreen(session: state.extra! as CaptureSession),
       ),
-      GoRoute(path: '/result/:id', builder: (_, state) => ResultScreen(scanId: state.pathParameters['id']!)),
-      GoRoute(path: '/advice/:classId', builder: (_, state) => AdviceScreen(classId: state.pathParameters['classId']!)),
+      GoRoute(
+        path: '/result/:id',
+        builder: (_, state) =>
+            ResultScreen(scanId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/advice/:classId',
+        builder: (_, state) =>
+            AdviceScreen(classId: state.pathParameters['classId']!),
+      ),
       GoRoute(
         path: '/nearby/:type',
-        builder: (_, state) => NearbyScreen(initialType: PlaceType.fromCode(state.pathParameters['type'])),
+        builder: (_, state) => NearbyScreen(
+          initialType: PlaceType.fromCode(state.pathParameters['type']),
+        ),
       ),
-      GoRoute(path: '/place/:id', builder: (_, state) => PlaceScreen(placeId: int.parse(state.pathParameters['id']!))),
+      GoRoute(
+        path: '/place/:id',
+        builder: (_, state) =>
+            PlaceScreen(placeId: int.parse(state.pathParameters['id']!)),
+      ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     ],
   );
@@ -80,23 +126,31 @@ class CropCheckApp extends ConsumerWidget {
   }
 }
 
-class _TabScaffold extends StatelessWidget {
+class _TabScaffold extends ConsumerWidget {
   const _TabScaffold({required this.shell});
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) => shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'History'),
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Library'),
-          NavigationDestination(icon: Icon(Icons.place_outlined), selectedIcon: Icon(Icons.place), label: 'Help'),
-        ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PopScope(
+      // Back on another tab returns to Home instead of closing the app.
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) shell.goBranch(0);
+      },
+      child: Scaffold(
+        body: shell,
+        bottomNavigationBar: PlatNavBar(
+          currentIndex: shell.currentIndex,
+          onSelect: (index) => shell.goBranch(
+            index,
+            initialLocation: index == shell.currentIndex,
+          ),
+          onScan: () => showCropChooser(
+            context,
+            guideDone: ref.read(settingsProvider.notifier).guideDone,
+          ),
+        ),
       ),
     );
   }
