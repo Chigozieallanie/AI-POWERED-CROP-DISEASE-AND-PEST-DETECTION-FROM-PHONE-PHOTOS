@@ -28,8 +28,8 @@ PlantResult _result({int accepted = 3, int setAside = 0, bool detected = true, b
       leaves: problem
           ? const [
               LeafReport(path: 'a.jpg', label: 'maize_streak_virus', score: 0.92, spots: [
-                Spot(Rect.fromLTWH(0.1, 0.2, 0.3, 0.2), 1),
-                Spot(Rect.fromLTWH(0.6, 0.6, 0.2, 0.2), 0.7),
+                Spot(Rect.fromLTWH(0.1, 0.42, 0.3, 0.1), 1),
+                Spot(Rect.fromLTWH(0.6, 0.45, 0.2, 0.1), 0.7),
               ]),
               LeafReport(path: 'b.jpg', label: 'maize_streak_virus', score: 0.81),
               LeafReport(path: 'c.jpg', label: 'healthy', score: 0.9),
