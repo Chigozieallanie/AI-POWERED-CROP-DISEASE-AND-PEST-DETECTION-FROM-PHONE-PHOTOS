@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/demo_diagnosis.dart';
+import 'data/reminder_service.dart';
 import 'data/services.dart';
 import 'domain/models.dart';
+import 'domain/reminders.dart';
 
 /// Overridden in main() once assets are loaded.
 final contentProvider = Provider<ContentRepository>((ref) => throw UnimplementedError());
@@ -84,3 +86,33 @@ class SettingsNotifier extends Notifier<bool> {
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, bool>(SettingsNotifier.new);
+
+/// Whether PlatCare may put reminders on the phone. On by default.
+class RemindersOnNotifier extends Notifier<bool> {
+  static const _key = 'reminders_on';
+
+  @override
+  bool build() => ref.read(preferencesProvider).getBool(_key) ?? true;
+
+  Future<void> set(bool value) async {
+    await ref.read(preferencesProvider).setBool(_key, value);
+    state = value;
+    if (!value) await ref.read(reminderServiceProvider).cancelAll();
+  }
+
+  /// Sets the reminders that follow a check. Never fails the check.
+  Future<void> afterCheck(List<PlantResult> results, String Function(String) nameOf) async {
+    if (!state) return;
+    final service = ref.read(reminderServiceProvider);
+    try {
+      if (!await service.requestPermission()) return;
+      for (final r in remindersAfterCheck(results, DateTime.now(), nameOf: nameOf)) {
+        await service.schedule(r);
+      }
+    } catch (_) {
+      // A phone that cannot show notifications still gets its result.
+    }
+  }
+}
+
+final remindersOnProvider = NotifierProvider<RemindersOnNotifier, bool>(RemindersOnNotifier.new);

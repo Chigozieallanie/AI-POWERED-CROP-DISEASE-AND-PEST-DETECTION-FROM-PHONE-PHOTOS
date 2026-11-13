@@ -30,8 +30,20 @@ class SettingsScreen extends ConsumerWidget {
                 title: 'Share photos to improve the app',
                 subtitle: 'Location is removed before any photo is sent.',
                 trailing: Switch(
+                  key: const Key('sharing-switch'),
                   value: sharing,
                   onChanged: (value) => ref.read(settingsProvider.notifier).setSharing(value),
+                ),
+              ),
+              const _Divider(),
+              _Row(
+                icon: Icons.notifications_active_rounded,
+                title: 'Reminders',
+                subtitle: 'Check again after a problem, and every 2 weeks.',
+                trailing: Switch(
+                  key: const Key('reminders-switch'),
+                  value: ref.watch(remindersOnProvider),
+                  onChanged: (value) => ref.read(remindersOnProvider.notifier).set(value),
                 ),
               ),
               const _Divider(),

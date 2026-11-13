@@ -95,6 +95,12 @@ class _CheckPhotosScreenState extends ConsumerState<CheckPhotosScreen> with Sing
       for (final r in results.reversed) {
         scans.add(r);
       }
+      final content = ref.read(contentProvider);
+      // Not awaited: the permission question must not hold up the result.
+      ref.read(remindersOnProvider.notifier).afterCheck(
+            results,
+            (id) => content.problemClass(id)?.name ?? id.replaceAll('_', ' '),
+          );
       final result = results.first;
       router.pushReplacement('/result/${result.id}');
     } catch (error) {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:crop_check/domain/models.dart';
 import 'package:crop_check/app.dart';
+import 'package:crop_check/data/reminder_service.dart';
 import 'package:crop_check/providers.dart';
 import 'package:crop_check/screens/capture_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,5 +85,28 @@ void main() {
     expect(scans.every((s) => s.cropDetected && s.setAside == 0), isTrue);
     expect(scans.map((s) => s.groupId).toSet(), hasLength(1));
     expect(scans.first.groupId, isNotNull);
+  });
+
+  testWidgets('a check with a problem sets a follow-up reminder', (tester) async {
+    final engine = FakeEngine({'a.jpg': const PhotoCheck(PhotoStatus.accepted, crop: Crop.maize)});
+    final container = await pumpRouter(tester, location: '/home', engine: engine);
+    container.read(routerProvider).push('/check', extra: CaptureSession(['a.jpg']));
+    await settle(tester);
+    await settle(tester);
+    final reminders = container.read(reminderServiceProvider) as FakeReminders;
+    expect(reminders.permissionAsks, 1);
+    expect(reminders.scheduled.map((r) => r.title), contains('Check your maize again'));
+  });
+
+  testWidgets('reminders switched off: nothing is set', (tester) async {
+    final engine = FakeEngine({'a.jpg': const PhotoCheck(PhotoStatus.accepted, crop: Crop.maize)});
+    final container = await pumpRouter(tester,
+        location: '/home', engine: engine, prefs: {'welcome_done': true, 'reminders_on': false});
+    container.read(routerProvider).push('/check', extra: CaptureSession(['a.jpg']));
+    await settle(tester);
+    await settle(tester);
+    final reminders = container.read(reminderServiceProvider) as FakeReminders;
+    expect(reminders.scheduled, isEmpty);
+    expect(reminders.permissionAsks, 0);
   });
 }

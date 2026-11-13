@@ -1,6 +1,8 @@
 import 'package:crop_check/app.dart';
 import 'package:crop_check/data/leaf_camera.dart';
+import 'package:crop_check/data/reminder_service.dart';
 import 'package:crop_check/data/services.dart';
+import 'package:crop_check/domain/reminders.dart';
 import 'package:crop_check/data/voice.dart';
 import 'package:crop_check/domain/models.dart';
 import 'package:crop_check/providers.dart';
@@ -26,6 +28,36 @@ class FakeSharer implements Sharer {
   final shared = <(String, List<String>)>[];
   @override
   Future<void> share(String text, {List<String> files = const []}) async => shared.add((text, files));
+}
+
+/// Records reminders instead of putting them on the phone.
+class FakeReminders implements ReminderService {
+  final scheduled = <Reminder>[];
+  int permissionAsks = 0;
+  int cancels = 0;
+  @override
+  Future<bool> requestPermission() async {
+    permissionAsks++;
+    return true;
+  }
+
+  @override
+  Future<void> schedule(Reminder reminder) async {
+    scheduled.removeWhere((r) => r.id == reminder.id);
+    scheduled.add(reminder);
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    cancels++;
+    scheduled.clear();
+  }
+
+  @override
+  String? takeLaunchRoute() => null;
+
+  @override
+  Stream<String> get taps => const Stream.empty();
 }
 
 /// Offline content with nothing in it. Screens under test should not need any.
@@ -85,6 +117,7 @@ Future<List<Override>> _overrides(
     contentProvider.overrideWithValue(content ?? FakeContent()),
     voiceProvider.overrideWithValue(FakeVoice()),
     sharerProvider.overrideWithValue(FakeSharer()),
+    reminderServiceProvider.overrideWithValue(FakeReminders()),
     if (engine != null) diagnosisProvider.overrideWithValue(engine),
     if (camera != null) leafCameraProvider.overrideWith((ref) => camera),
   ];

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'data/reminder_service.dart';
 import 'domain/models.dart';
 import 'providers.dart';
 import 'screens/advice_screen.dart';
@@ -34,7 +37,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/splash',
         builder: (context, _) =>
-            SplashScreen(onDone: () => context.go('/home')),
+            SplashScreen(onDone: () {
+              context.go('/home');
+              // Opened by tapping a reminder: go where it points, on top of Home.
+              if (ref.read(reminderServiceProvider).takeLaunchRoute() case final route?) context.push(route);
+            }),
       ),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       StatefulShellRoute.indexedStack(
@@ -101,11 +108,31 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class CropCheckApp extends ConsumerWidget {
+class CropCheckApp extends ConsumerStatefulWidget {
   const CropCheckApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CropCheckApp> createState() => _CropCheckAppState();
+}
+
+class _CropCheckAppState extends ConsumerState<CropCheckApp> {
+  StreamSubscription<String>? _taps;
+
+  @override
+  void initState() {
+    super.initState();
+    // A reminder tapped while the app is open or in the background.
+    _taps = ref.read(reminderServiceProvider).taps.listen((route) => ref.read(routerProvider).push(route));
+  }
+
+  @override
+  void dispose() {
+    _taps?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'PlatCare',
       theme: platCareTheme(Brightness.light),

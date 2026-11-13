@@ -1,3 +1,4 @@
+import 'package:crop_check/data/reminder_service.dart';
 import 'package:crop_check/providers.dart';
 import 'package:crop_check/screens/organisations_screen.dart';
 import 'package:crop_check/screens/settings_screen.dart';
@@ -24,7 +25,7 @@ void main() {
   testWidgets('photo sharing switch saves the choice', (tester) async {
     final container = await pumpApp(tester, const SettingsScreen());
     expect(container.read(settingsProvider), isFalse);
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byKey(const Key('sharing-switch')));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider), isTrue);
   });
@@ -32,5 +33,15 @@ void main() {
   testWidgets('rows have chevrons', (tester) async {
     await pumpApp(tester, const SettingsScreen());
     expect(find.byIcon(Icons.chevron_right_rounded), findsAtLeastNWidgets(4));
+  });
+
+  testWidgets('reminders switch: on by default, off cancels them', (tester) async {
+    final container = await pumpApp(tester, const SettingsScreen());
+    final row = find.byKey(const Key('reminders-switch'));
+    expect(tester.widget<Switch>(row).value, isTrue);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(container.read(remindersOnProvider), isFalse);
+    expect((container.read(reminderServiceProvider) as FakeReminders).cancels, 1);
   });
 }
