@@ -29,6 +29,9 @@ class AdviceScreen extends ConsumerWidget {
               if (advice == null)
                 const Text('Advice for this problem is not available. Ask your nearest extension office.')
               else ...[
+                if (!advice.reviewed)
+                  Text('Not yet checked by an agronomist',
+                      style: text.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
                 if (advice.stepsNow.isNotEmpty) ...[
                   const SectionTitle('Do this now'),
                   BulletList(advice.stepsNow, numbered: true),

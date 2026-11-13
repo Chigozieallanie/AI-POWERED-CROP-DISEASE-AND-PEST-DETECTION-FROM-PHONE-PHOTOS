@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:crop_check/app.dart';
 import 'package:crop_check/domain/models.dart';
+import 'package:crop_check/domain/spots.dart';
+import 'package:crop_check/widgets/common.dart';
+import 'package:flutter/material.dart';
 import 'package:crop_check/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,27 +12,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fake_engine.dart';
 import 'test_helpers.dart';
 
-PlantResult _result({int accepted = 3, int setAside = 0, bool detected = true}) => PlantResult(
+PlantResult _result({int accepted = 3, int setAside = 0, bool detected = true, bool problem = false}) => PlantResult(
       id: 'r0',
       crop: Crop.maize,
-      state: VerdictState.healthy,
-      findings: const [],
+      state: problem ? VerdictState.problemFound : VerdictState.healthy,
+      findings: problem
+          ? const [Finding(classId: 'maize_streak_virus', certainty: Certainty.likely, leafCount: 2, experimental: false)]
+          : const [],
       acceptedLeaves: accepted,
       imagePaths: const ['a.jpg', 'b.jpg', 'c.jpg'],
       modelVersion: 'fake',
       createdAt: DateTime(2026, 11, 13),
       setAside: setAside,
       cropDetected: detected,
+      leaves: problem
+          ? const [
+              LeafReport(path: 'a.jpg', label: 'maize_streak_virus', score: 0.92, spots: [
+                Spot(Rect.fromLTWH(0.1, 0.2, 0.3, 0.2), 1),
+                Spot(Rect.fromLTWH(0.6, 0.6, 0.2, 0.2), 0.7),
+              ]),
+              LeafReport(path: 'b.jpg', label: 'maize_streak_virus', score: 0.81),
+              LeafReport(path: 'c.jpg', label: 'healthy', score: 0.9),
+            ]
+          : const [],
     );
 
-Future<(ProviderContainer, FakeEngine)> _open(WidgetTester tester, PlantResult result) async {
+Future<(ProviderContainer, FakeEngine)> _open(WidgetTester tester, PlantResult result, {bool demoContent = false}) async {
   final engine = FakeEngine({
     for (final p in result.imagePaths) p: const PhotoCheck(PhotoStatus.accepted, crop: Crop.maize),
   });
-  final container = await pumpRouter(tester, location: '/home', engine: engine);
+  final container = await pumpRouter(tester, location: '/home', engine: engine, content: FakeContent(demoContent: demoContent));
   container.read(scansProvider.notifier).add(result);
   container.read(routerProvider).push('/result/${result.id}');
-  await tester.pumpAndSettle();
+  await settle(tester);
   return (container, engine);
 }
 
@@ -48,7 +63,7 @@ void main() {
   testWidgets('correction re-runs as the other crop and replaces the result', (tester) async {
     final (container, engine) = await _open(tester, _result());
     await tester.tap(find.text('Not maize? Check as cassava'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     final (_, crop) = engine.diagnoseCalls.single;
     expect(crop, Crop.cassava);
     expect(find.text('Cassava result'), findsOneWidget);
@@ -64,7 +79,7 @@ void main() {
   testWidgets('correction keeps the original scan time', (tester) async {
     final (container, _) = await _open(tester, _result());
     await tester.tap(find.text('Not maize? Check as cassava'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(container.read(scansProvider).single.createdAt, DateTime(2026, 11, 13));
   });
 
@@ -74,17 +89,51 @@ void main() {
     await tester.tap(find.text('Not maize? Check as cassava'));
     await tester.pump();
     container.read(routerProvider).pop();
-    await tester.pumpAndSettle();
+    await settle(tester);
     engine.hold!.complete();
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(container.read(scansProvider).single.crop, Crop.cassava);
   });
 
   testWidgets('after a correction the farmer can go back to automatic', (tester) async {
     final (_, engine) = await _open(tester, _result(detected: false));
     await tester.tap(find.text('Find the crop automatically'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     final (_, crop) = engine.diagnoseCalls.single;
     expect(crop, isNull);
+  });
+
+  testWidgets('photo shows a labelled marker on each spot', (tester) async {
+    // Earlier tests may leave a half-loaded copy of the same photo in the cache.
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    await _open(tester, _result(problem: true));
+    // Photo files are read for real (and are missing here), outside the fake clock.
+    for (var i = 0; i < 20 && find.byKey(const Key('spot-0-0')).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+    }
+    expect(find.byKey(const Key('spot-0-0')), findsOneWidget);
+    expect(find.byKey(const Key('spot-0-1')), findsOneWidget);
+    expect(find.text('Maize streak here'), findsWidgets);
+    expect(find.text('Photo 1 of 3'), findsOneWidget);
+  });
+
+  testWidgets('scrolling down: what we found, what to do, where to get help', (tester) async {
+    await _open(tester, _result(problem: true));
+    for (final text in ['What we found', 'What to do now', 'Pull out and destroy plants with streaks.']) {
+      await tester.scrollUntilVisible(find.text(text), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    await tester.scrollUntilVisible(find.text('Find an extension office'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('Ask a certified dealer'), findsOneWidget);
+    expect(find.text('Not yet checked by an agronomist'), findsOneWidget);
+  });
+
+  testWidgets('real models: no demo banner on the result', (tester) async {
+    await _open(tester, _result(problem: true), demoContent: true);
+    expect(find.byType(DemoBanner), findsOneWidget); // Present in the tree...
+    expect(find.textContaining('Demo'), findsNothing); // ...but silent unless the demo engine runs.
   });
 }

@@ -66,6 +66,14 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
       appBar: AppBar(title: Text(_type.action)),
       body: Column(children: [
         const DemoBanner(),
+        if (content.isDemoContent)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              'Sample places: not yet confirmed. Call before you travel.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: SegmentedButton<PlaceType>(

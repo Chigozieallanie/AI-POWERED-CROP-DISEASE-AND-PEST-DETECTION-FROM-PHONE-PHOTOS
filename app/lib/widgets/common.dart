@@ -13,12 +13,10 @@ class DemoBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final demoEngine = ref.watch(diagnosisProvider).isDemo;
-    final demoContent = ref.watch(contentProvider).isDemoContent;
-    if (!demoEngine && !demoContent) return const SizedBox.shrink();
-    final message = demoEngine
-        ? 'Demo: results are not real yet. Advice not yet reviewed.'
-        : 'Demo: advice not yet reviewed. Places are sample data.';
+    // Only when the AI models failed to load. Unreviewed advice and sample places
+    // are noted where they appear, not as a demo warning.
+    if (!ref.watch(diagnosisProvider).isDemo) return const SizedBox.shrink();
+    const message = 'Demo mode: the AI models are not installed, so results are not real.';
     final colors = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,

@@ -12,14 +12,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Offline content with nothing in it. Screens under test should not need any.
 class FakeContent implements ContentRepository {
+  FakeContent({this.demoContent = false});
+
+  /// Like the shipped content today: advice unreviewed, places are samples.
+  final bool demoContent;
+
   @override
-  bool get isDemoContent => false;
+  bool get isDemoContent => demoContent;
+  static const streak = ProblemClass(
+    id: 'maize_streak_virus',
+    crop: Crop.maize,
+    kind: ClassKind.disease,
+    name: 'Maize streak',
+    technicalName: 'Maize streak virus (MSV)',
+    referralType: PlaceType.extensionOffice,
+  );
+
   @override
-  ProblemClass? problemClass(String id) => null;
+  ProblemClass? problemClass(String id) => id == streak.id ? streak : null;
   @override
   List<ProblemClass> library(Crop crop) => const [];
   @override
-  Advice? advice(String classId) => null;
+  Advice? advice(String classId) => classId == streak.id
+      ? const Advice(
+          classId: 'maize_streak_virus',
+          stepsNow: ['Pull out and destroy plants with streaks.'],
+          prevention: ['Plant tolerant varieties.'],
+          doNot: [],
+          safety: [],
+          reviewed: false,
+        )
+      : null;
   @override
   List<Place> places() => const [];
   @override
@@ -28,12 +51,17 @@ class FakeContent implements ContentRepository {
   List<String> districts() => const [];
 }
 
-Future<List<Override>> _overrides(Map<String, Object> prefs, [DiagnosisService? engine, LeafCamera? camera]) async {
+Future<List<Override>> _overrides(
+  Map<String, Object> prefs, [
+  DiagnosisService? engine,
+  LeafCamera? camera,
+  ContentRepository? content,
+]) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
   return [
     preferencesProvider.overrideWithValue(preferences),
-    contentProvider.overrideWithValue(FakeContent()),
+    contentProvider.overrideWithValue(content ?? FakeContent()),
     if (engine != null) diagnosisProvider.overrideWithValue(engine),
     if (camera != null) leafCameraProvider.overrideWith((ref) => camera),
   ];
@@ -62,8 +90,9 @@ Future<ProviderContainer> pumpRouter(
   Map<String, Object> prefs = const {'welcome_done': true},
   DiagnosisService? engine,
   LeafCamera? camera,
+  ContentRepository? content,
 }) async {
-  final container = ProviderContainer(overrides: await _overrides(prefs, engine, camera));
+  final container = ProviderContainer(overrides: await _overrides(prefs, engine, camera, content));
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CropCheckApp()));
   container.read(routerProvider).go(location);
