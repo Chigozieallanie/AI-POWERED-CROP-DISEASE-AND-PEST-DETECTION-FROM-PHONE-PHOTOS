@@ -1,7 +1,16 @@
 import pytest
 
-from app.distribution.application.publish import LatestPacks, PublishContent, PublishModel
-from app.distribution.domain.packs import PackInfo, next_content_version, pick_latest, version_key
+from app.distribution.application.publish import (
+    LatestPacks,
+    PublishContent,
+    PublishModel,
+)
+from app.distribution.domain.packs import (
+    PackInfo,
+    next_content_version,
+    pick_latest,
+    version_key,
+)
 
 from ..fakes import FakeUnitOfWorkBase
 

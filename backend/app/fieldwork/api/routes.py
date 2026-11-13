@@ -19,11 +19,24 @@ from app.fieldwork.api.deps import (
     phone_normaliser,
     sign_in_policy,
 )
-from app.fieldwork.api.schemas import FarmerIn, FarmerOut, MeOut, PhoneIn, ScanIn, ScanOut, SignedInOut, VerifyIn
+from app.fieldwork.api.schemas import (
+    FarmerIn,
+    FarmerOut,
+    MeOut,
+    PhoneIn,
+    ScanIn,
+    ScanOut,
+    SignedInOut,
+    VerifyIn,
+)
 from app.fieldwork.application.farmers import DeleteFarmer, GetFarmer, SaveFarmer
 from app.fieldwork.application.ports import CodeSender, FarmerData, ScanRecord
 from app.fieldwork.application.scans import SyncScan
-from app.fieldwork.application.sign_in import RequestSignInCode, SignOut, VerifySignInCode
+from app.fieldwork.application.sign_in import (
+    RequestSignInCode,
+    SignOut,
+    VerifySignInCode,
+)
 from app.fieldwork.domain.access import WorkerAccess
 from app.fieldwork.domain.reports import csv_cell, report_range
 from app.fieldwork.domain.scans import first_class

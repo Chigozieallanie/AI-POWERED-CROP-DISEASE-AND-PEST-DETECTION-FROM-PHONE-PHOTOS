@@ -1,26 +1,22 @@
 """Tables for organisations, plans, API keys, usage and upgrade requests."""
 
-from datetime import date, datetime
+from datetime import datetime
 from enum import StrEnum
 
 from sqlalchemy import (
     JSON,
     BigInteger,
     Boolean,
-    Date,
     DateTime,
-    Float,
     ForeignKey,
     Index,
     Integer,
     String,
     Text,
-    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.shared.domain.crop import Crop
 from app.shared.infrastructure.orm_base import Base, enum_column
 
 

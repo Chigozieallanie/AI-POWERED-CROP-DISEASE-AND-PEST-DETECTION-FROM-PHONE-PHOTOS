@@ -6,7 +6,10 @@ from sqlalchemy.orm import Session
 
 from app.distribution.api.schemas import PackOut, PacksOut
 from app.distribution.application.publish import LatestPacks
-from app.distribution.infrastructure.repositories import DistributionUnitOfWork, SqlPacks
+from app.distribution.infrastructure.repositories import (
+    DistributionUnitOfWork,
+    SqlPacks,
+)
 from app.shared.api.rate_limit import rate_limited
 from app.shared.domain.errors import NotFound
 from app.shared.infrastructure.config import Settings, get_settings

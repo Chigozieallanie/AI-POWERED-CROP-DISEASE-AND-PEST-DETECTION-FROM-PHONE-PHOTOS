@@ -1,7 +1,11 @@
 from collections.abc import Callable
 from dataclasses import replace
 
-from app.fieldwork.application.ports import FarmerData, FarmerRecord, FieldworkUnitOfWork
+from app.fieldwork.application.ports import (
+    FarmerData,
+    FarmerRecord,
+    FieldworkUnitOfWork,
+)
 from app.fieldwork.domain.access import WorkerAccess
 from app.shared.domain.errors import NotFound
 

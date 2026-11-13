@@ -6,7 +6,13 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.advisory.infrastructure.orm import Advice, ClassKind, Place, PlaceType, ProblemClass
+from app.advisory.infrastructure.orm import (
+    Advice,
+    ClassKind,
+    Place,
+    PlaceType,
+    ProblemClass,
+)
 from app.shared.domain.crop import Crop
 
 TRUE_VALUES = {"1", "true", "yes", "y"}

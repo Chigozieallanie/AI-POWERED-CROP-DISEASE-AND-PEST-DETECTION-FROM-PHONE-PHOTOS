@@ -16,7 +16,13 @@ from app.fieldwork.domain.phone import normalise_phone
 from app.fieldwork.infrastructure.orm import Farmer, FarmerScan, Worker
 from app.partners.application.keys import IssueKeyForTenant
 from app.partners.application.upgrades import DecideUpgrade
-from app.partners.infrastructure.orm import ApiKey, Plan, Tenant, UpgradeRequest, UsageEvent
+from app.partners.infrastructure.orm import (
+    ApiKey,
+    Plan,
+    Tenant,
+    UpgradeRequest,
+    UsageEvent,
+)
 from app.partners.infrastructure.repositories import PartnersUnitOfWork
 from app.shared.api.rate_limit import IpRateLimiter, client_ip
 from app.shared.infrastructure.clock import SystemClock

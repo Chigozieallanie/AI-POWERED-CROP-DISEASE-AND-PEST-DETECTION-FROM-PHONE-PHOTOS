@@ -5,14 +5,11 @@ from enum import StrEnum
 
 from sqlalchemy import (
     JSON,
-    BigInteger,
     Boolean,
     Date,
     DateTime,
     Float,
     ForeignKey,
-    Index,
-    Integer,
     String,
     Text,
     UniqueConstraint,

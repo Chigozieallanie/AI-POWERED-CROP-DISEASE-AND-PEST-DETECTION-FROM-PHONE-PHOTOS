@@ -3,7 +3,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.fieldwork.application.sign_in import CurrentWorker, RequestSignInCode, SignOut, VerifySignInCode
+from app.fieldwork.application.sign_in import (
+    CurrentWorker,
+    RequestSignInCode,
+    SignOut,
+    VerifySignInCode,
+)
 from app.fieldwork.domain.sign_in import SignInPolicy, code_digest
 from app.shared.domain.errors import RateLimited, Unauthorized
 

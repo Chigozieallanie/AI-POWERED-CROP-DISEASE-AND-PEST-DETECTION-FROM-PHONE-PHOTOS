@@ -3,11 +3,22 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from app.fieldwork.domain.access import WorkerAccess, require_admin, require_paid, require_signed_in
+from app.fieldwork.domain.access import (
+    WorkerAccess,
+    require_admin,
+    require_paid,
+    require_signed_in,
+)
 from app.fieldwork.domain.phone import normalise_phone
 from app.fieldwork.domain.reports import csv_cell, report_range, search_pattern
 from app.fieldwork.domain.scans import first_class
-from app.fieldwork.domain.sign_in import code_digest, codes_match, new_code, new_session_token, token_hash
+from app.fieldwork.domain.sign_in import (
+    code_digest,
+    codes_match,
+    new_code,
+    new_session_token,
+    token_hash,
+)
 from app.shared.domain.errors import Forbidden, Invalid, PaymentRequired, Unauthorized
 
 

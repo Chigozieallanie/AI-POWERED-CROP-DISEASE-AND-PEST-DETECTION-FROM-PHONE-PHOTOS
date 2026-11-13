@@ -1,6 +1,17 @@
 from app.diagnosis.application.ports import DiagnosisUnitOfWork, ModelCatalog
-from app.diagnosis.domain.imaging import ImageLimits, decode_image, quality_status, to_batch
-from app.diagnosis.domain.model import GATE_MODEL, Diagnosis, LeafResult, Model, calibrate
+from app.diagnosis.domain.imaging import (
+    ImageLimits,
+    decode_image,
+    quality_status,
+    to_batch,
+)
+from app.diagnosis.domain.model import (
+    GATE_MODEL,
+    Diagnosis,
+    LeafResult,
+    Model,
+    calibrate,
+)
 from app.diagnosis.domain.verdict import LeafScore, plant_verdict
 from app.shared.domain.crop import Crop
 from app.shared.domain.errors import Unavailable

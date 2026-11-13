@@ -1,7 +1,12 @@
 from dataclasses import replace
 from datetime import datetime
 
-from app.fieldwork.application.ports import CodeRecord, FarmerData, FarmerRecord, ScanRecord
+from app.fieldwork.application.ports import (
+    CodeRecord,
+    FarmerData,
+    FarmerRecord,
+    ScanRecord,
+)
 from app.fieldwork.domain.access import WorkerAccess
 from app.fieldwork.domain.scans import DuplicateScan
 

@@ -1,8 +1,16 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.fieldwork.api.deps import current_worker, phone_normaliser
+from app.fieldwork.domain.access import WorkerAccess
 from app.partners.api.deps import get_partners_uow, require_tenant
-from app.partners.api.schemas import PlanOut, TenantConfigOut, UpgradeIn, UpgradeOut, UsageOut
+from app.partners.api.schemas import (
+    PlanOut,
+    TenantConfigOut,
+    UpgradeIn,
+    UpgradeOut,
+    UsageOut,
+)
 from app.partners.application.access import UsageThisMonth
 from app.partners.application.upgrades import RequestUpgrade
 from app.partners.domain.plans import Organisation
@@ -12,8 +20,6 @@ from app.shared.api.rate_limit import rate_limited
 from app.shared.domain.errors import NotFound
 from app.shared.infrastructure.clock import SystemClock
 from app.shared.infrastructure.db import get_db
-from app.fieldwork.api.deps import current_worker, phone_normaliser
-from app.fieldwork.domain.access import WorkerAccess
 
 partner_router = APIRouter(prefix="/v1", tags=["Partner API"])
 mobile_router = APIRouter(prefix="/app/v1", tags=["Mobile app"], dependencies=[Depends(rate_limited)])

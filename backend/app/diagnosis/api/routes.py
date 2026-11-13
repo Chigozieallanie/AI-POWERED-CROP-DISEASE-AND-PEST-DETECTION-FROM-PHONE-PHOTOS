@@ -1,15 +1,16 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
+
 from app.advisory.api.deps import get_referrals
 from app.diagnosis.api.deps import get_contribute, get_diagnose_plant, get_log_diagnosis
 from app.diagnosis.api.schemas import DiagnosisOut, FindingOut, LeafOut, VerdictOut
 from app.diagnosis.application.contribute import Contribute
 from app.diagnosis.application.diagnose_plant import DiagnosePlant, LogDiagnosis
 from app.diagnosis.domain.model import class_id_for, overall_referral
-from app.errors import ApiError
 from app.partners.api.deps import metered_tenant
 from app.partners.domain.plans import Organisation
+from app.shared.api.errors import ApiError
 from app.shared.api.rate_limit import rate_limited
 from app.shared.api.schemas import CreatedOut
 from app.shared.domain.crop import Crop

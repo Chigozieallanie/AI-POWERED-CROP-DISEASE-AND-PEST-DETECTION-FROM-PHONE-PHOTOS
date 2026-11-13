@@ -13,7 +13,14 @@ from app.fieldwork.application.ports import (
 )
 from app.fieldwork.domain.access import WorkerAccess
 from app.fieldwork.domain.scans import DuplicateScan
-from app.fieldwork.infrastructure.orm import Farmer, FarmerScan, OtpCode, Worker, WorkerRole, WorkerSession
+from app.fieldwork.infrastructure.orm import (
+    Farmer,
+    FarmerScan,
+    OtpCode,
+    Worker,
+    WorkerRole,
+    WorkerSession,
+)
 from app.shared.infrastructure.unit_of_work import SqlUnitOfWork
 
 

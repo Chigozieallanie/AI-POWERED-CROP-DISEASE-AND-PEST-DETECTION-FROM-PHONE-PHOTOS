@@ -4,7 +4,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.distribution.domain.packs import PackInfo
-from app.distribution.infrastructure.orm import ModelStatus, ModelVersion, Pack, PackKind
+from app.distribution.infrastructure.orm import (
+    ModelStatus,
+    ModelVersion,
+    Pack,
+    PackKind,
+)
 from app.shared.infrastructure.unit_of_work import SqlUnitOfWork
 
 

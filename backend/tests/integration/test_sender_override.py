@@ -1,6 +1,6 @@
+from app.cli import create_key, create_worker
 from app.fieldwork.api.deps import get_sender
 from app.fieldwork.domain.phone import normalise_phone
-from app.cli import create_key, create_worker
 
 
 class FakeSender:

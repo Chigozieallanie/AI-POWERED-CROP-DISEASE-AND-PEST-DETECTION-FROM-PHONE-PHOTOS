@@ -7,23 +7,13 @@ import numpy as np
 from PIL import Image
 from sqlalchemy import func, select
 
-from app.cli import create_key
-from app.config import get_settings
-from app.models import (
-    Advice,
-    ApiKey,
-    Contribution,
-    DiagnosisLog,
-    Pack,
-    Place,
-    PlaceType,
-    Plan,
-    ReviewStatus,
-    Tenant,
-    UsageEvent,
-)
-from app.cli import publish_content_pack, publish_model
-from app.storage import LocalStorage
+from app.advisory.infrastructure.orm import Advice, Place, PlaceType, ReviewStatus
+from app.cli import create_key, publish_content_pack, publish_model
+from app.diagnosis.infrastructure.orm import Contribution, DiagnosisLog
+from app.distribution.infrastructure.orm import Pack
+from app.partners.infrastructure.orm import ApiKey, Plan, Tenant, UsageEvent
+from app.shared.infrastructure.config import get_settings
+from app.shared.infrastructure.storage import LocalStorage
 
 
 def leaf_bytes(seed: int = 1) -> bytes:
@@ -271,7 +261,7 @@ def test_publish_model_installs_and_retires_previous(db, tmp_path):
 
     (source / "model_card.json").write_text(json.dumps(card("1.1.0")))
     publish_model(db, get_settings(), source)
-    from app.models import ModelStatus, ModelVersion
+    from app.distribution.infrastructure.orm import ModelStatus, ModelVersion
 
     statuses = {m.version: m.status for m in db.scalars(select(ModelVersion))}
     assert statuses == {"1.0.0": ModelStatus.retired, "1.1.0": ModelStatus.live}

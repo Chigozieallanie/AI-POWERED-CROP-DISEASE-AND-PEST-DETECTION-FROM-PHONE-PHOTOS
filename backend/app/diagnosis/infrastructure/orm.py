@@ -1,24 +1,15 @@
 """Tables for the diagnosis log and photo contributions."""
 
-from datetime import date, datetime
-from enum import StrEnum
+from datetime import datetime
 
 from sqlalchemy import (
-    JSON,
     BigInteger,
-    Boolean,
-    Date,
     DateTime,
-    Float,
     ForeignKey,
-    Index,
-    Integer,
     String,
-    Text,
-    UniqueConstraint,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.shared.domain.crop import Crop
 from app.shared.infrastructure.orm_base import Base, enum_column

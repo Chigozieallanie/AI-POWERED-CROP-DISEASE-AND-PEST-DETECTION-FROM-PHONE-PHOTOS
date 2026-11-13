@@ -4,9 +4,10 @@ import pytest
 from sqlalchemy import func, select, update
 
 from app.cli import create_key, create_worker
-from app.models import OtpCode, Plan, Tenant, UpgradeRequest, WorkerSession
 from app.fieldwork.api.deps import get_sender
 from app.fieldwork.domain.phone import normalise_phone
+from app.fieldwork.infrastructure.orm import OtpCode, WorkerSession
+from app.partners.infrastructure.orm import Plan, Tenant, UpgradeRequest
 
 PHONE = "0772123456"
 E164 = "+256772123456"

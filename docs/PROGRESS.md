@@ -6,7 +6,7 @@ Last updated: 13 November 2026
 
 - **Research:** [researh.md](../researh.md).
 - **Design:** [system design](superpowers/specs/2026-11-10-crop-disease-app-design.md), covering screens, models and backend.
-- **Backend** (`backend/`): FastAPI, PostgreSQL with PostGIS, SQLAdmin and Docker. It provides the partner API with keys and quotas, nearby places, advice, phone update packs and the staff admin site. The paid tier adds phone sign-in, farmer records, scan sync, reports with CSV export, and upgrade requests that staff approve. All 76 tests pass. Containers restart automatically. See [backend/README.md](../backend/README.md).
+- **Backend** (`backend/`): FastAPI, PostgreSQL with PostGIS, SQLAdmin and Docker. It provides the partner API with keys and quotas, nearby places, advice, phone update packs and the staff admin site. The paid tier adds phone sign-in, farmer records, scan sync, reports with CSV export, and upgrade requests that staff approve. The code follows clean architecture in five business areas (diagnosis, advisory, partners, fieldwork, distribution), with import rules checked by import-linter. All 204 tests pass: 140 fast unit tests with no database, plus the API tests against PostgreSQL, whose checks are unchanged. Containers restart automatically. See [backend/README.md](../backend/README.md).
 - **Models** (all tested on photos they never saw; files in `ml/export_v3/`, not in git):
   - **Leaf check v0.2** (own model, notebook 02): accepts 97% of cassava, 100% of maize and 97% of fall armyworm maize photos; rejects every bean leaf and 83% of noise images.
   - **Cassava v0.1** (Google CropNet, centre 60% crop, threshold 0.8): 90% correct, 4.7% of confident answers wrong. Green mite removed, bacterial blight experimental. Licence unconfirmed.
@@ -30,7 +30,7 @@ Last updated: 13 November 2026
 
 ## Useful commands
 
-- Backend tests: `cd backend && env -u PYTHONPATH uv run pytest`
+- Backend tests: `cd backend && env -u PYTHONPATH uv run pytest` (unit only: `pytest tests/unit`; layer rules: `uv run lint-imports`)
 - App tests: `cd app && flutter test`
 - Android build: `cd app && JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 flutter build apk --debug`
 - Colab training: Colab cannot reach Harvard Dataverse, so photo zips are made on the laptop, split into 9 MB parts (`ml/upload/`) and uploaded.

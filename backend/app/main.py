@@ -9,18 +9,18 @@ from sqlalchemy.orm import Session
 
 import app.orm  # noqa: F401  Loads every table so cross-area relationships resolve.
 from app.admin import install_admin
-from app.config import get_settings
-from app.db import SessionLocal, get_db
-from app.errors import install_error_handlers
+from app.advisory.api import routes as advisory_routes
 from app.diagnosis.api import routes as diagnosis_routes
 from app.diagnosis.infrastructure.models import ModelRegistry
+from app.distribution.api import routes as distribution_routes
+from app.fieldwork.api import routes as fieldwork_routes
+from app.partners.api import routes as partner_routes
 from app.partners.application.usage_events import RecordUsage
 from app.partners.infrastructure.repositories import PartnersUnitOfWork
-from app.advisory.api import routes as advisory_routes
-from app.partners.api import routes as partner_routes
-from app.fieldwork.api import routes as fieldwork_routes
-from app.distribution.api import routes as distribution_routes
+from app.shared.api.errors import install_error_handlers
 from app.shared.api.rate_limit import IpRateLimiter
+from app.shared.infrastructure.config import get_settings
+from app.shared.infrastructure.db import SessionLocal, get_db
 
 UPLOAD_PATHS = ("/v1/diagnose", "/app/v1/contributions")
 
