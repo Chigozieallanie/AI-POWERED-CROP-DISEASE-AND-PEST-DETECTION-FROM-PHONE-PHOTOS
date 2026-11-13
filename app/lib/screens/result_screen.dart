@@ -179,8 +179,9 @@ class _MarkedPhotosState extends State<_MarkedPhotos> {
                 child: MarkedPhoto(
                   path: l.path,
                   spots: l.spots,
-                  label: marked ? '${widget.nameOf(l.label)} here' : null,
+                  label: marked ? widget.nameOf(l.label) : null,
                   keyPrefix: 'spot-$i',
+                  onInfo: () => context.push('/advice/${l.label}'),
                 ),
               ),
             );

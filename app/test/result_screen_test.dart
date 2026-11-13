@@ -116,7 +116,8 @@ void main() {
     }
     expect(find.byKey(const Key('spot-0-0')), findsOneWidget);
     expect(find.byKey(const Key('spot-0-1')), findsOneWidget);
-    expect(find.text('Maize streak here'), findsWidgets);
+    expect(find.text('Maize streak'), findsWidgets);
+    expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget);
     expect(find.text('Photo 1 of 3'), findsOneWidget);
   });
 
