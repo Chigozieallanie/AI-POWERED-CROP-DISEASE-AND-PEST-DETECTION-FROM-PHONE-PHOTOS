@@ -11,6 +11,7 @@ import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/nearby_screen.dart';
+import 'screens/organisations_screen.dart';
 import 'screens/photo_guide_screen.dart';
 import 'screens/place_screen.dart';
 import 'screens/result_screen.dart';
@@ -108,6 +109,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             PlaceScreen(placeId: int.parse(state.pathParameters['id']!)),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/organisations', builder: (_, _) => const OrganisationsScreen()),
     ],
   );
 });
