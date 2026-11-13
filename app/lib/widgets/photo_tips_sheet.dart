@@ -141,6 +141,8 @@ class _PhotoTipsSheetState extends State<PhotoTipsSheet>
                         child: i == _tips.length - 1
                             ? tip.good(_loop)
                             : Row(
+                                // Stretch so both pictures fill the height; a Stack sized only by its badge collapses.
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Expanded(
                                     child: _Panel(

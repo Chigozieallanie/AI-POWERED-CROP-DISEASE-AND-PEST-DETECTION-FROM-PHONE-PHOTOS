@@ -14,6 +14,20 @@ Future<void> _next(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('tip pictures are big, not squashed', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2280);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, const Scaffold(body: PhotoTipsSheet(onStart: _noop)));
+    final pictures = find.descendant(of: find.byType(PhotoTipsSheet), matching: find.byType(Image));
+    expect(pictures, findsNWidgets(2));
+    for (final picture in pictures.evaluate()) {
+      final size = (picture.renderObject! as RenderBox).size;
+      expect(size.height, greaterThan(120), reason: 'picture height');
+      expect(size.width, greaterThan(120), reason: 'picture width');
+    }
+  });
+
   testWidgets('Next stays reachable on a small sideways screen', (tester) async {
     tester.view.physicalSize = const Size(800, 380);
     tester.view.devicePixelRatio = 1;
