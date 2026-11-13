@@ -28,6 +28,9 @@ abstract class ContentRepository {
 
   Advice? advice(String classId);
 
+  /// What to spray, or that no spray helps. Null when there is no guidance.
+  Medicine? medicine(String classId);
+
   List<Place> places();
 
   Place? place(int id);

@@ -170,10 +170,10 @@ void main() {
     final scroll = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.byKey(const Key('medicine-card')), 300, scrollable: scroll);
     final card = find.byKey(const Key('medicine-card'));
-    for (final icon in [Icons.medication_rounded, Icons.storefront_rounded, Icons.menu_book_rounded]) {
+    for (final icon in [Icons.medication_rounded, Icons.verified_rounded, Icons.menu_book_rounded]) {
       expect(find.descendant(of: card, matching: find.byIcon(icon)), findsOneWidget);
     }
-    for (final word in ['Approved medicine', 'From a dealer', 'Read the label']) {
+    for (final word in ['Approved medicine', 'Read the label', 'Wear protection']) {
       expect(find.descendant(of: card, matching: find.text(word)), findsOneWidget);
     }
   });

@@ -225,3 +225,37 @@ class PlaceWithDistance {
   final Place place;
   final double? distanceKm;
 }
+
+/// A product named by its active ingredient, with a short note.
+class MedicineItem {
+  const MedicineItem({required this.name, this.note = ''});
+  final String name;
+  final String note;
+}
+
+class SourceRef {
+  const SourceRef({required this.title, required this.url});
+  final String title;
+  final String url;
+}
+
+/// What to spray (or not) for one problem, from named sources.
+class Medicine {
+  const Medicine({
+    required this.classId,
+    required this.noCure,
+    this.natural = const [],
+    this.chemical = const [],
+    this.note,
+    this.sources = const [],
+  });
+
+  final String classId;
+
+  /// True for problems no spray cures, such as virus diseases.
+  final bool noCure;
+  final List<String> natural;
+  final List<MedicineItem> chemical;
+  final String? note;
+  final List<SourceRef> sources;
+}

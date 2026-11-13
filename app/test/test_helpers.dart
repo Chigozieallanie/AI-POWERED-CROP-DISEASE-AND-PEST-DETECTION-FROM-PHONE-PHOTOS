@@ -44,6 +44,9 @@ class FakeContent implements ContentRepository {
         )
       : null;
   @override
+  Medicine? medicine(String classId) => null;
+
+  @override
   List<Place> places() => const [];
   @override
   Place? place(int id) => null;

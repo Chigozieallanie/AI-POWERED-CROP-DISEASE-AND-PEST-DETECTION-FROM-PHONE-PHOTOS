@@ -7,6 +7,7 @@ import '../providers.dart';
 import '../theme.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
+import '../widgets/medicine_card.dart';
 import '../widgets/spot_overlay.dart';
 import '../widgets/step_icons.dart';
 
@@ -111,7 +112,7 @@ class ResultScreen extends ConsumerWidget {
                     else
                       _AdviceTabs(advice: advice),
                     const SizedBox(height: 16),
-                    const _MedicineCard(key: Key('medicine-card')),
+                    MedicineCard(key: const Key('medicine-card'), medicine: content.medicine(top?.classId ?? '')),
                     if (scan.state == VerdictState.weakEvidence) ...[
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
@@ -407,45 +408,6 @@ class _AdviceTabsState extends State<_AdviceTabs> {
         Text('Not yet checked by an agronomist',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
     ]);
-  }
-}
-
-/// Medicine as three symbols with two words each, instead of a sentence.
-class _MedicineCard extends StatelessWidget {
-  const _MedicineCard({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = accentText(Theme.of(context));
-    Widget tile(IconData icon, String words) => Expanded(
-          child: Column(children: [
-            CircleAvatar(
-              radius: 26,
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              child: Icon(icon, color: accent, size: 28),
-            ),
-            const SizedBox(height: 6),
-            Text(words, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ]),
-        );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
-      decoration: BoxDecoration(
-        color: BrandColors.leafLight.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 12),
-          child: Text('Medicine', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-        ),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          tile(Icons.medication_rounded, 'Approved medicine'),
-          tile(Icons.storefront_rounded, 'From a dealer'),
-          tile(Icons.menu_book_rounded, 'Read the label'),
-        ]),
-      ]),
-    );
   }
 }
 

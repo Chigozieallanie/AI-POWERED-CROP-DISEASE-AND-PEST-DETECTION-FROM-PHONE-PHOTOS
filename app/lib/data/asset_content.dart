@@ -8,10 +8,11 @@ import 'services.dart';
 
 /// Content bundled inside the app, so everything works offline.
 class AssetContentRepository implements ContentRepository {
-  AssetContentRepository._(this._classes, this._advice, this._places);
+  AssetContentRepository._(this._classes, this._advice, this._places, this._medicine);
 
   final Map<String, ProblemClass> _classes;
   final Map<String, Advice> _advice;
+  final Map<String, Medicine> _medicine;
   final List<Place> _places;
 
   static Future<AssetContentRepository> load(AssetBundle bundle) async {
@@ -47,6 +48,7 @@ class AssetContentRepository implements ContentRepository {
       classes,
       advice,
       parsePlacesCsv(await bundle.loadString('assets/content/sample_places.csv')),
+      parseMedicine(jsonDecode(await bundle.loadString('assets/content/medicine.en.json')) as List),
     );
   }
 
@@ -63,6 +65,9 @@ class AssetContentRepository implements ContentRepository {
 
   @override
   Advice? advice(String classId) => _advice[classId];
+
+  @override
+  Medicine? medicine(String classId) => _medicine[classId];
 
   @override
   List<Place> places() => List.unmodifiable(_places);
@@ -129,3 +134,22 @@ List<PlaceWithDistance> nearestPlaces(List<Place> places, PlaceType type, double
   ]..sort((a, b) => a.distanceKm!.compareTo(b.distanceKm!));
   return matches.take(limit).toList();
 }
+
+/// Reads content/medicine.en.json: per problem, natural and dealer options and sources.
+Map<String, Medicine> parseMedicine(List<dynamic> items) => {
+      for (final item in items.cast<Map<String, dynamic>>())
+        item['class_id'] as String: Medicine(
+          classId: item['class_id'] as String,
+          noCure: item['no_cure'] as bool? ?? false,
+          natural: [for (final n in (item['natural'] as List? ?? const [])) n as String],
+          chemical: [
+            for (final c in (item['chemical'] as List? ?? const []).cast<Map<String, dynamic>>())
+              MedicineItem(name: c['name'] as String, note: c['note'] as String? ?? ''),
+          ],
+          note: item['note'] as String?,
+          sources: [
+            for (final s in (item['sources'] as List? ?? const []).cast<Map<String, dynamic>>())
+              SourceRef(title: s['title'] as String, url: s['url'] as String),
+          ],
+        ),
+    };

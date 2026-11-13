@@ -1,0 +1,226 @@
+[
+ {
+  "class_id": "fall_armyworm",
+  "no_cure": false,
+  "natural": [
+   "Bt (Bacillus thuringiensis)",
+   "Neem (azadirachtin)"
+  ],
+  "chemical": [
+   {
+    "name": "Emamectin benzoate",
+    "note": ""
+   },
+   {
+    "name": "Spinetoram",
+    "note": ""
+   },
+   {
+    "name": "Chlorantraniliprole",
+    "note": ""
+   }
+  ],
+  "note": "Ask a certified dealer for a registered product with one of these ingredients. Change products between sprays.",
+  "sources": [
+   {
+    "title": "Fall Armyworm in Africa: a guide for integrated pest management (CIMMYT, USAID, 2018)",
+    "url": "https://www.grainsa.co.za/upload/FallArmyworm_IPM_Guide_forAfrica.pdf"
+   },
+   {
+    "title": "Fall armyworm: impacts and implications for Africa (CABI evidence note, 2018)",
+    "url": "https://www.invasive-species.org/wp-content/uploads/sites/2/2019/02/FAW-Evidence-Note-October-2018.pdf"
+   },
+   {
+    "title": "Farmers asked to alternate pesticides to control fall armyworms (The Independent, Uganda)",
+    "url": "https://independent.co.ug/farmers-asked-to-alternate-pesticides-to-control-fall-armyworms"
+   },
+   {
+    "title": "Farm chemicals Uganda is banning, restricting and phasing out (Matooke Republic, April 2026)",
+    "url": "https://www.matookerepublic.com/news/20260408/here-are-the-farm-chemicals-uganda-is-banning-restricting-and-phasing-out/"
+   }
+  ]
+ },
+ {
+  "class_id": "maize_streak_virus",
+  "no_cure": true,
+  "natural": [],
+  "chemical": [
+   {
+    "name": "Imidacloprid",
+    "note": "Only on bought treated seed. Uganda allows it for seed treatment only."
+   }
+  ],
+  "note": "No spray cures streak. Seed dressed against leafhoppers protects young plants.",
+  "sources": [
+   {
+    "title": "Plantwise factsheet: maize streak virus",
+    "url": "https://farmknowledge.info/Resource/627880"
+   },
+   {
+    "title": "Farm chemicals Uganda is banning, restricting and phasing out (Matooke Republic, April 2026)",
+    "url": "https://www.matookerepublic.com/news/20260408/here-are-the-farm-chemicals-uganda-is-banning-restricting-and-phasing-out/"
+   }
+  ]
+ },
+ {
+  "class_id": "maize_lethal_necrosis",
+  "no_cure": true,
+  "natural": [],
+  "chemical": [],
+  "note": "No spray cures lethal necrosis. Prevention is the only control.",
+  "sources": [
+   {
+    "title": "CIMMYT: MLN disease management technical manual",
+    "url": "https://iris.unito.it/bitstream/2318/1891475/1/MLN%20Disease%20Management_Technical%20Manual%20%28CIMMYT%29.pdf"
+   }
+  ]
+ },
+ {
+  "class_id": "maize_leaf_blight",
+  "no_cure": false,
+  "natural": [],
+  "chemical": [
+   {
+    "name": "Chlorothalonil",
+    "note": "Only if the disease is severe; often not worth the cost."
+   }
+  ],
+  "note": "Mancozeb is now restricted in Uganda to large commercial farms.",
+  "sources": [
+   {
+    "title": "Pacific Pests, Pathogens and Weeds: maize northern leaf blight",
+    "url": "https://apps.lucidcentral.org/ppp/text/web_mini/entities/maize_northern_leaf_blight_226.htm"
+   },
+   {
+    "title": "Farm chemicals Uganda is banning, restricting and phasing out (Matooke Republic, April 2026)",
+    "url": "https://www.matookerepublic.com/news/20260408/here-are-the-farm-chemicals-uganda-is-banning-restricting-and-phasing-out/"
+   }
+  ]
+ },
+ {
+  "class_id": "maize_rust",
+  "no_cure": false,
+  "natural": [],
+  "chemical": [
+   {
+    "name": "Chlorothalonil",
+    "note": "Usually not needed on maize."
+   }
+  ],
+  "note": "Resistant varieties work best.",
+  "sources": [
+   {
+    "title": "Pacific Pests, Pathogens and Weeds: maize common rust",
+    "url": "https://apps.lucidcentral.org/ppp/text/web_mini/entities/maize_common_rust_225.htm"
+   },
+   {
+    "title": "Farm chemicals Uganda is banning, restricting and phasing out (Matooke Republic, April 2026)",
+    "url": "https://www.matookerepublic.com/news/20260408/here-are-the-farm-chemicals-uganda-is-banning-restricting-and-phasing-out/"
+   }
+  ]
+ },
+ {
+  "class_id": "maize_leaf_spot",
+  "no_cure": false,
+  "natural": [],
+  "chemical": [],
+  "note": "Resistant varieties and rotation work best. Ask an extension officer before spraying.",
+  "sources": [
+   {
+    "title": "Plantwise factsheet (Zambia): grey leaf spot of maize",
+    "url": "https://factsheetadmin.plantwise.org/Uploads/PDFs/20147801404.pdf"
+   }
+  ]
+ },
+ {
+  "class_id": "cassava_mosaic",
+  "no_cure": true,
+  "natural": [],
+  "chemical": [],
+  "note": "No spray cures mosaic. Clean cuttings and resistant varieties are the cure.",
+  "sources": [
+   {
+    "title": "IITA: controlling the twin viral cassava diseases in East Africa",
+    "url": "https://bulletin.iita.org/controlling-twin-viral-cassava-diseases-east-africa-breeding-major-victories-fight-far/"
+   },
+   {
+    "title": "NARO advice on whitefly control (Harvest Money, 2025)",
+    "url": "https://www.harvestmoney.co.ug/?p=27062"
+   }
+  ]
+ },
+ {
+  "class_id": "cassava_brown_streak",
+  "no_cure": true,
+  "natural": [],
+  "chemical": [],
+  "note": "No spray cures brown streak. Clean cuttings and tolerant varieties are the cure.",
+  "sources": [
+   {
+    "title": "IITA: controlling the twin viral cassava diseases in East Africa",
+    "url": "https://bulletin.iita.org/controlling-twin-viral-cassava-diseases-east-africa-breeding-major-victories-fight-far/"
+   },
+   {
+    "title": "NARO advice on whitefly control (Harvest Money, 2025)",
+    "url": "https://www.harvestmoney.co.ug/?p=27062"
+   }
+  ]
+ },
+ {
+  "class_id": "cassava_green_mottle",
+  "no_cure": true,
+  "natural": [],
+  "chemical": [],
+  "note": "No spray cures this virus.",
+  "sources": [
+   {
+    "title": "IITA: controlling the twin viral cassava diseases in East Africa",
+    "url": "https://bulletin.iita.org/controlling-twin-viral-cassava-diseases-east-africa-breeding-major-victories-fight-far/"
+   }
+  ]
+ },
+ {
+  "class_id": "cassava_bacterial_blight",
+  "no_cure": true,
+  "natural": [],
+  "chemical": [],
+  "note": "No spray cures bacterial blight. Clean cuttings stop it.",
+  "sources": [
+   {
+    "title": "Infonet-Biovision: cassava",
+    "url": "https://infonet-biovision.org/crops-fruits-vegetables/cassava"
+   }
+  ]
+ },
+ {
+  "class_id": "cassava_green_mite",
+  "no_cure": false,
+  "natural": [
+   "Predatory mites (Typhlodromalus aripo)"
+  ],
+  "chemical": [],
+  "note": "Helpful predatory mites control green mite. Avoid sprays that kill them.",
+  "sources": [
+   {
+    "title": "PlantwisePlus Knowledge Bank: cassava green mite",
+    "url": "https://plantwiseplusknowledgebank.org/doi/10.1079/pwkb.species.34767"
+   }
+  ]
+ },
+ {
+  "class_id": "grasshopper",
+  "no_cure": false,
+  "natural": [],
+  "chemical": [],
+  "note": "Ask an extension officer which product to use if there are very many.",
+  "sources": []
+ },
+ {
+  "class_id": "leaf_beetle",
+  "no_cure": false,
+  "natural": [],
+  "chemical": [],
+  "note": "Ask an extension officer which product to use if there are very many.",
+  "sources": []
+ }
+]

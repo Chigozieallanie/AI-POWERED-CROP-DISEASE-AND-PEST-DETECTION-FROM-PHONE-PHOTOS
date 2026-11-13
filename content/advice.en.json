@@ -1,71 +1,241 @@
 [
-  {
-    "class_id": "cassava_healthy",
-    "steps_now": ["No problem was found on these leaves. Keep checking your plants regularly."],
-    "prevention": ["Plant clean cuttings from a trusted source.", "Remove any plant that starts to show disease."],
-    "do_not": [],
-    "safety": []
-  },
-  {
-    "class_id": "cassava_mosaic",
-    "steps_now": ["Ask an extension officer to confirm the problem.", "Remove infected plants so the disease does not spread.", "Do not take cuttings from this plant."],
-    "prevention": ["Plant resistant varieties.", "Use clean, recently sourced cuttings.", "Manage whiteflies, which spread the virus."],
-    "do_not": ["Do not buy a spray to cure this. No curative product is known from our sources."],
-    "safety": []
-  },
-  {
-    "class_id": "cassava_brown_streak",
-    "steps_now": ["Ask an extension officer to confirm the problem.", "Remove infected plants so the disease does not spread.", "Do not take cuttings from this plant."],
-    "prevention": ["Use certified or tissue-culture cuttings, recently sourced.", "Avoid recycled cuttings from old fields.", "Plant away from infected fields."],
-    "do_not": ["Do not buy a spray to cure this. No curative product is known from our sources."],
-    "safety": []
-  },
-  {
-    "class_id": "maize_healthy",
-    "steps_now": ["No problem was found on these leaves. Keep checking your plants regularly."],
-    "prevention": ["Check young plants often, especially for fall armyworm."],
-    "do_not": [],
-    "safety": []
-  },
-  {
-    "class_id": "maize_leaf_blight",
-    "steps_now": ["Advice for this problem is still being prepared. Ask your nearest extension office."],
-    "prevention": [],
-    "do_not": [],
-    "safety": []
-  },
-  {
-    "class_id": "maize_streak_virus",
-    "steps_now": ["Advice for this problem is still being prepared. Ask your nearest extension office."],
-    "prevention": [],
-    "do_not": [],
-    "safety": []
-  },
-  {
-    "class_id": "fall_armyworm",
-    "steps_now": ["Check the leaves and funnel of the plants for caterpillars.", "Pick off and destroy caterpillars by hand where you can.", "Ask a certified dealer or extension officer which product is approved and how to use it."],
-    "prevention": ["Weed regularly.", "Check young maize often."],
-    "do_not": ["Do not use more product, or spray more often, than the label says."],
-    "safety": ["Wear protective clothing when spraying.", "Read the product label before use.", "Keep chemicals away from children, food and water."]
-  },
-  {
-    "class_id": "cassava_bacterial_blight",
-    "steps_now": ["Ask an extension officer to confirm the problem.", "Do not take cuttings from this plant.", "Disinfect cutting tools between plants."],
-    "prevention": ["Plant clean cuttings taken from the woody lower stem.", "Check cuttings for brown streaks inside before planting.", "Intercropping with maize or melon has been reported to reduce this disease."],
-    "do_not": ["Do not buy a spray to cure this. Our sources describe clean cuttings as the main control."],
-    "safety": []
-  },
-  {
-    "class_id": "cassava_green_mite",
-    "steps_now": ["Ask an extension officer to confirm the problem."],
-    "prevention": ["Plant clean, inspected cuttings.", "Use tolerant varieties."],
-    "do_not": ["Do not spray pesticides on the field or nearby crops. They kill the natural enemies that control this mite."],
-    "safety": []
-  },
-  {"class_id": "cassava_green_mottle", "steps_now": ["Advice for this problem is still being prepared. Ask your nearest extension office."], "prevention": [], "do_not": [], "safety": []},
-  {"class_id": "maize_rust", "steps_now": ["Advice for this problem is still being prepared. Ask your nearest extension office."], "prevention": [], "do_not": [], "safety": []},
-  {"class_id": "maize_leaf_spot", "steps_now": ["Advice for this problem is still being prepared. Ask your nearest extension office."], "prevention": [], "do_not": [], "safety": []},
-  {"class_id": "maize_lethal_necrosis", "steps_now": ["Advice for this problem is still being prepared. Ask your nearest extension office."], "prevention": [], "do_not": [], "safety": []},
-  {"class_id": "grasshopper", "steps_now": ["Advice for this problem is still being prepared. Ask your nearest extension office."], "prevention": [], "do_not": [], "safety": []},
-  {"class_id": "leaf_beetle", "steps_now": ["Advice for this problem is still being prepared. Ask your nearest extension office."], "prevention": [], "do_not": [], "safety": []}
+ {
+  "class_id": "cassava_healthy",
+  "steps_now": [
+   "No problem was found on these leaves. Keep checking your plants regularly."
+  ],
+  "prevention": [
+   "Plant clean cuttings from a trusted source.",
+   "Remove any plant that starts to show disease."
+  ],
+  "do_not": [],
+  "safety": []
+ },
+ {
+  "class_id": "cassava_mosaic",
+  "steps_now": [
+   "Pull out and destroy plants with twisted yellow-green leaves.",
+   "Never take cuttings from sick plants."
+  ],
+  "prevention": [
+   "Plant clean cuttings of a resistant variety, such as NAROCASS 1 or NAROCASS 2.",
+   "Get cuttings from a certified seller or a clean field.",
+   "Control whiteflies while plants are young."
+  ],
+  "do_not": [
+   "Do not spray the sick plants; no spray cures mosaic."
+  ],
+  "safety": []
+ },
+ {
+  "class_id": "cassava_brown_streak",
+  "steps_now": [
+   "Pull out and destroy plants with yellow patches on leaves or brown streaks on stems.",
+   "Check the roots at harvest for brown, rotten spots.",
+   "Never take cuttings from sick plants."
+  ],
+  "prevention": [
+   "Plant clean cuttings of a tolerant variety, such as NAROCASS 1 or NAROCASS 2.",
+   "Get cuttings from a certified seller or a clean field.",
+   "Control whiteflies while plants are young."
+  ],
+  "do_not": [
+   "Do not spray the sick plants; no spray cures brown streak."
+  ],
+  "safety": []
+ },
+ {
+  "class_id": "maize_healthy",
+  "steps_now": [
+   "No problem was found on these leaves. Keep checking your plants regularly."
+  ],
+  "prevention": [
+   "Check young plants often, especially for fall armyworm."
+  ],
+  "do_not": [],
+  "safety": []
+ },
+ {
+  "class_id": "maize_leaf_blight",
+  "steps_now": [
+   "Check how many plants have long grey-brown spots.",
+   "If only a few lower leaves are spotted, spraying usually does not pay."
+  ],
+  "prevention": [
+   "Plant a variety that resists leaf blight.",
+   "Rotate maize with beans or another crop.",
+   "Collect and burn or bury maize trash after harvest.",
+   "Use balanced fertiliser; do not use too much nitrogen."
+  ],
+  "do_not": [],
+  "safety": [
+   "Wear gloves, long sleeves and a mask when spraying.",
+   "Read the product label before use.",
+   "Keep chemicals away from children, food and water."
+  ]
+ },
+ {
+  "class_id": "maize_streak_virus",
+  "steps_now": [
+   "Pull out and destroy young plants with streaks as soon as you see them.",
+   "Remove grass weeds and old cereal stalks near the field; leafhoppers live there."
+  ],
+  "prevention": [
+   "Plant certified seed of a streak-resistant variety.",
+   "Plant at the start of the rains, all at the same time.",
+   "Do not plant small fields of maize at different times next to each other."
+  ],
+  "do_not": [
+   "Do not spray the sick plants; no spray cures streak."
+  ],
+  "safety": []
+ },
+ {
+  "class_id": "fall_armyworm",
+  "steps_now": [
+   "Check the leaves and funnel of young plants twice a week.",
+   "Pick off and crush caterpillars and egg masses by hand.",
+   "If many plants are damaged, spray into the funnel in the early morning or evening."
+  ],
+  "prevention": [
+   "Plant early, at the start of the rains.",
+   "Weed regularly.",
+   "Keep checking young maize every week."
+  ],
+  "do_not": [
+   "Do not use the same product every time; change products.",
+   "Do not use more product, or spray more often, than the label says."
+  ],
+  "safety": [
+   "Wear gloves, long sleeves and a mask when spraying.",
+   "Read the product label before use.",
+   "Keep chemicals away from children, food and water."
+  ]
+ },
+ {
+  "class_id": "cassava_bacterial_blight",
+  "steps_now": [
+   "Pull out and burn plants with wilting leaves and dying shoots.",
+   "Remove and burn infected leaves, stems and weeds."
+  ],
+  "prevention": [
+   "Plant clean cuttings from healthy plants.",
+   "Intercrop cassava with maize or melon."
+  ],
+  "do_not": [
+   "Do not take cuttings from sick plants."
+  ],
+  "safety": []
+ },
+ {
+  "class_id": "cassava_green_mite",
+  "steps_now": [
+   "Look under young leaves for tiny green mites and yellow speckles."
+  ],
+  "prevention": [
+   "Plant only clean, certified cuttings; mites live on cuttings for weeks.",
+   "Avoid broad sprays that kill the helpful predatory mites."
+  ],
+  "do_not": [],
+  "safety": []
+ },
+ {
+  "class_id": "cassava_green_mottle",
+  "steps_now": [
+   "Pull out and destroy plants with yellow-green mottled leaves.",
+   "Take cuttings only from healthy plants."
+  ],
+  "prevention": [
+   "Plant clean cuttings from a trusted source."
+  ],
+  "do_not": [
+   "Do not spray; no spray cures this virus."
+  ],
+  "safety": []
+ },
+ {
+  "class_id": "maize_rust",
+  "steps_now": [
+   "Check how many plants have small brown powdery spots.",
+   "Spraying maize for rust is usually not needed."
+  ],
+  "prevention": [
+   "Plant a variety that resists rust.",
+   "Remove volunteer maize plants and Oxalis (wood sorrel) weeds.",
+   "Collect and burn maize trash after harvest."
+  ],
+  "do_not": [],
+  "safety": [
+   "Wear gloves, long sleeves and a mask when spraying.",
+   "Read the product label before use.",
+   "Keep chemicals away from children, food and water."
+  ]
+ },
+ {
+  "class_id": "maize_leaf_spot",
+  "steps_now": [
+   "Check how many plants have long grey spots between the veins."
+  ],
+  "prevention": [
+   "Plant a variety that resists grey leaf spot.",
+   "Rotate maize with beans or another legume.",
+   "Bury or remove maize trash after harvest; the disease lives on it."
+  ],
+  "do_not": [],
+  "safety": [
+   "Wear gloves, long sleeves and a mask when spraying.",
+   "Read the product label before use.",
+   "Keep chemicals away from children, food and water."
+  ]
+ },
+ {
+  "class_id": "maize_lethal_necrosis",
+  "steps_now": [
+   "Pull out and destroy sick plants.",
+   "Keep the field free of weeds."
+  ],
+  "prevention": [
+   "Plant certified seed of a variety that tolerates lethal necrosis.",
+   "Do not plant maize after maize; rotate with beans or another non-cereal crop.",
+   "Control thrips and aphids while the maize is young."
+  ],
+  "do_not": [
+   "Do not spray the sick plants; no spray cures lethal necrosis.",
+   "Do not save seed from this field."
+  ],
+  "safety": []
+ },
+ {
+  "class_id": "grasshopper",
+  "steps_now": [
+   "Check the field and field edges for grasshoppers and their young.",
+   "Catch them by hand in the cool early morning, when they move slowly."
+  ],
+  "prevention": [
+   "Keep field edges and nearby grass short."
+  ],
+  "do_not": [],
+  "safety": [
+   "Wear gloves, long sleeves and a mask when spraying.",
+   "Read the product label before use.",
+   "Keep chemicals away from children, food and water."
+  ]
+ },
+ {
+  "class_id": "leaf_beetle",
+  "steps_now": [
+   "Check the leaves for beetles and their feeding marks.",
+   "Pick off beetles by hand where you can."
+  ],
+  "prevention": [
+   "Keep the field weed free.",
+   "Rotate maize with another crop."
+  ],
+  "do_not": [],
+  "safety": [
+   "Wear gloves, long sleeves and a mask when spraying.",
+   "Read the product label before use.",
+   "Keep chemicals away from children, food and water."
+  ]
+ }
 ]
