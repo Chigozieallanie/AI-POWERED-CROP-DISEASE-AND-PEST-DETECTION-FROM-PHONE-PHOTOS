@@ -21,3 +21,4 @@ ml/fetch_faw.log
 ml/export_v3/
 gate_model*.zip
 maize_finetuned*.zip
+.superpowers/
