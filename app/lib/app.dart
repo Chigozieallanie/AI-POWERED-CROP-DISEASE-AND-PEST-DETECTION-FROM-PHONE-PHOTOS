@@ -17,6 +17,7 @@ import 'screens/result_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'theme.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final settings = ref.read(settingsProvider.notifier);
@@ -70,15 +71,10 @@ class CropCheckApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ThemeData theme(Brightness brightness) => ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E7D32), brightness: brightness),
-          useMaterial3: true,
-          visualDensity: VisualDensity.standard,
-        );
     return MaterialApp.router(
       title: 'PlatCare',
-      theme: theme(Brightness.light),
-      darkTheme: theme(Brightness.dark),
+      theme: platCareTheme(Brightness.light),
+      darkTheme: platCareTheme(Brightness.dark),
       routerConfig: ref.watch(routerProvider),
     );
   }
