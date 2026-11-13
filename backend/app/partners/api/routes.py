@@ -11,9 +11,9 @@ from app.partners.infrastructure.repositories import PartnersUnitOfWork
 from app.shared.api.rate_limit import rate_limited
 from app.shared.domain.errors import NotFound
 from app.shared.infrastructure.clock import SystemClock
-from app.shared.infrastructure.config import Settings, get_settings
 from app.shared.infrastructure.db import get_db
-from app.workers_auth import current_worker, normalise_phone
+from app.fieldwork.api.deps import current_worker, phone_normaliser
+from app.fieldwork.domain.access import WorkerAccess
 
 partner_router = APIRouter(prefix="/v1", tags=["Partner API"])
 mobile_router = APIRouter(prefix="/app/v1", tags=["Mobile app"], dependencies=[Depends(rate_limited)])
@@ -44,15 +44,15 @@ def plans(db: Session = Depends(get_db)):
 @paid_router.post("/upgrade-requests", response_model=UpgradeOut, status_code=201)
 def create_upgrade(
     body: UpgradeIn,
-    worker=Depends(current_worker),
+    worker: WorkerAccess = Depends(current_worker),
     uow: PartnersUnitOfWork = Depends(get_partners_uow),
     db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    normalise=Depends(phone_normaliser),
 ):
-    request_upgrade = RequestUpgrade(uow, lambda phone: normalise_phone(phone, settings.default_country_code))
+    request_upgrade = RequestUpgrade(uow, normalise)
     new_id = request_upgrade(
         tenant_id=worker.tenant_id,
-        worker_id=worker.id,
+        worker_id=worker.worker_id,
         plan_id=body.plan_id,
         payment_reference=body.payment_reference,
         payer_phone=body.payer_phone,
@@ -61,5 +61,5 @@ def create_upgrade(
 
 
 @paid_router.get("/upgrade-requests", response_model=list[UpgradeOut])
-def list_upgrades(worker=Depends(current_worker), db: Session = Depends(get_db)):
+def list_upgrades(worker: WorkerAccess = Depends(current_worker), db: Session = Depends(get_db)):
     return queries.upgrade_requests(db, worker.tenant_id)

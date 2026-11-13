@@ -18,7 +18,8 @@ from app.partners.application.usage_events import RecordUsage
 from app.partners.infrastructure.repositories import PartnersUnitOfWork
 from app.advisory.api import routes as advisory_routes
 from app.partners.api import routes as partner_routes
-from app.routers import mobile, workers
+from app.fieldwork.api import routes as fieldwork_routes
+from app.routers import mobile
 from app.shared.api.rate_limit import IpRateLimiter
 
 UPLOAD_PATHS = ("/v1/diagnose", "/app/v1/contributions")
@@ -72,7 +73,7 @@ def create_app(registry: ModelRegistry | None = None) -> FastAPI:
     app.include_router(advisory_routes.mobile_router)
     app.include_router(partner_routes.mobile_router)
     app.include_router(diagnosis_routes.app_router)
-    app.include_router(workers.router)
+    app.include_router(fieldwork_routes.router)
     app.include_router(partner_routes.paid_router)
 
     @app.get("/healthz", tags=["Operations"])

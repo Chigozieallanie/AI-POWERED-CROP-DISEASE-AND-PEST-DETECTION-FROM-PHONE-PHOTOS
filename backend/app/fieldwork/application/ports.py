@@ -51,6 +51,20 @@ class ScanRecord:
     scanned_at: datetime
 
 
+@dataclass(frozen=True)
+class OrganisationStatus:
+    name: str
+    active: bool
+    plan: str
+    worker_tools: bool
+
+
+class Organisations(Protocol):
+    """Asks the partners area about a worker's organisation. Wired in app/wiring.py."""
+
+    def status(self, tenant_id: int) -> OrganisationStatus | None: ...
+
+
 class CodeSender(Protocol):
     def send(self, phone: str, code: str) -> None: ...
 

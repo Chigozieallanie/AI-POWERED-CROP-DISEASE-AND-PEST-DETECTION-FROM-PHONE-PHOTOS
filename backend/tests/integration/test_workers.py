@@ -5,7 +5,8 @@ from sqlalchemy import func, select, update
 
 from app.cli import create_key, create_worker
 from app.models import OtpCode, Plan, Tenant, UpgradeRequest, WorkerSession
-from app.workers_auth import get_sender, normalise_phone
+from app.fieldwork.api.deps import get_sender
+from app.fieldwork.domain.phone import normalise_phone
 
 PHONE = "0772123456"
 E164 = "+256772123456"
