@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/voice.dart';
 import '../domain/models.dart';
+import '../domain/read_aloud.dart';
 import '../providers.dart';
 import '../theme.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
+import '../widgets/listen_button.dart';
 import '../widgets/medicine_card.dart';
 import '../widgets/spot_overlay.dart';
 import '../widgets/step_icons.dart';
@@ -32,6 +35,12 @@ class ResultScreen extends ConsumerWidget {
     final topProblem = top == null ? null : content.problemClass(top.classId);
     final advice = top == null ? null : content.advice(top.classId);
     final referral = topProblem?.referralType ?? PlaceType.extensionOffice;
+    List<String> summary() => resultSummary(
+          scan,
+          name: top == null ? null : nameOf(top.classId),
+          advice: advice,
+          medicine: top == null ? null : content.medicine(top.classId),
+        );
 
     // One main action and one secondary, fixed at the bottom so they are always in reach.
     final (primary, secondary) = switch (scan.state) {
@@ -56,7 +65,20 @@ class ResultScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text('${scan.crop.label} result')),
+      appBar: AppBar(
+        title: Text('${scan.crop.label} result'),
+        actions: [
+          IconButton(
+            key: const Key('share-result'),
+            tooltip: 'Share',
+            icon: const Icon(Icons.share_rounded),
+            onPressed: () => ref.read(sharerProvider).share(
+                  shareText(summary()),
+                  files: scan.imagePaths.take(1).toList(),
+                ),
+          ),
+        ],
+      ),
       bottomNavigationBar: _ActionBar(key: const Key('result-actions'), primary: primary, secondary: secondary),
       body: Column(children: [
         const DemoBanner(),
@@ -70,6 +92,11 @@ class ResultScreen extends ConsumerWidget {
               ],
               _MarkedPhotos(scan: scan, nameOf: nameOf),
               const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ListenButton(key: const Key('listen'), text: () => summary().join(' ')),
+              ),
+              const SizedBox(height: 8),
               if (scan.groupId == null) _CropNote(scan: scan),
               const SizedBox(height: 8),
               ...switch (scan.state) {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:crop_check/app.dart';
+import 'package:crop_check/data/voice.dart';
 import 'package:crop_check/domain/models.dart';
 import 'package:crop_check/domain/spots.dart';
 import 'package:crop_check/widgets/common.dart';
@@ -199,5 +200,24 @@ void main() {
     await tester.tap(find.text('Cassava · 1 photo'));
     await settle(tester);
     expect(find.text('Cassava result'), findsOneWidget);
+  });
+
+  testWidgets('Listen reads the result aloud', (tester) async {
+    final (container, _) = await _open(tester, _result(problem: true));
+    await tester.tap(find.byKey(const Key('listen')));
+    await tester.pump();
+    final voice = container.read(voiceProvider) as FakeVoice;
+    expect(voice.spoken.single, startsWith('Maize: Maize streak. Likely. Seen on 2 of 3 leaves.'));
+    expect(voice.spoken.single, contains('Pull out and destroy plants with streaks.'));
+  });
+
+  testWidgets('Share sends the result and the first photo', (tester) async {
+    final (container, _) = await _open(tester, _result(problem: true));
+    await tester.tap(find.byKey(const Key('share-result')));
+    await tester.pump();
+    final (text, files) = (container.read(sharerProvider) as FakeSharer).shared.single;
+    expect(text, startsWith('Maize: Maize streak.'));
+    expect(text, endsWith('Checked with PlatCare'));
+    expect(files, ['a.jpg']);
   });
 }

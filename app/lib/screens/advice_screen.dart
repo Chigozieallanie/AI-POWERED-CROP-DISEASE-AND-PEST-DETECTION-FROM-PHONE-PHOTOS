@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../domain/models.dart';
 import '../providers.dart';
 import '../widgets/common.dart';
+import '../widgets/listen_button.dart';
 
 class AdviceScreen extends ConsumerWidget {
   const AdviceScreen({super.key, required this.classId});
@@ -29,6 +30,24 @@ class AdviceScreen extends ConsumerWidget {
               if (advice == null)
                 const Text('Advice for this problem is not available. Ask your nearest extension office.')
               else ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ListenButton(
+                    key: const Key('listen'),
+                    text: () => [
+                      problem?.name ?? '',
+                      if (advice.stepsNow.isNotEmpty) 'Do this now:',
+                      for (var i = 0; i < advice.stepsNow.length; i++) '${i + 1}. ${advice.stepsNow[i]}',
+                      if (advice.prevention.isNotEmpty) 'Prevent it next season:',
+                      ...advice.prevention,
+                      if (advice.doNot.isNotEmpty) 'Do not:',
+                      ...advice.doNot,
+                      if (advice.safety.isNotEmpty) 'Safety:',
+                      ...advice.safety,
+                    ].join(' '),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 if (!advice.reviewed)
                   Text('Not yet checked by an agronomist',
                       style: text.bodySmall?.copyWith(fontStyle: FontStyle.italic)),

@@ -79,7 +79,7 @@ class MedicineCard extends StatelessWidget {
               ),
             if (m != null && m.natural.isNotEmpty) ...[
               const SizedBox(height: 12),
-              _Heading(icon: Icons.eco_rounded, text: 'Natural'),
+              _Heading(icon: Icons.eco_rounded, text: 'Natural · try first'),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,

@@ -46,6 +46,7 @@ void main() {
 
   testWidgets('a crop card opens the library', (tester) async {
     await pumpRouter(tester, location: '/home');
+    await tester.scrollUntilVisible(find.byKey(const Key('crop-Maize')), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byKey(const Key('crop-Maize')));
     await settle(tester);
     expect(find.byType(LibraryScreen), findsOneWidget);
@@ -56,8 +57,9 @@ void main() {
     expect(find.text('Recent checks'), findsNothing);
     container.read(scansProvider.notifier).add(_scan(VerdictState.healthy));
     await tester.pump();
-    expect(find.text('Recent checks'), findsOneWidget);
     // Below the fold on a small test screen.
+    await tester.scrollUntilVisible(find.text('Recent checks'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Recent checks'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Healthy'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Healthy'), findsOneWidget);
   });
@@ -79,5 +81,28 @@ void main() {
       const MediaQuery(data: MediaQueryData(size: Size(392, 850), textScaler: TextScaler.linear(1.5)), child: HomeScreen()),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('three picture steps: take a picture, see the problem, get medicine', (tester) async {
+    await pumpApp(tester, const HomeScreen());
+    final strip = find.byKey(const Key('scan-steps'));
+    expect(strip, findsOneWidget);
+    for (final words in ['Take a picture', 'See the problem', 'Get medicine']) {
+      expect(find.descendant(of: strip, matching: find.text(words)), findsOneWidget);
+    }
+  });
+
+  testWidgets('scan button stays at the top after scrolling past the scan card', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpRouter(tester, location: '/home');
+    expect(find.byKey(const Key('sticky-scan')), findsNothing);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await settle(tester);
+    expect(find.byKey(const Key('sticky-scan')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sticky-scan')));
+    await settle(tester);
+    expect(find.byType(PhotoTipsSheet), findsOneWidget);
   });
 }

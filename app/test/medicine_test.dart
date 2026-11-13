@@ -48,7 +48,10 @@ void main() {
   testWidgets('pest card lists natural and dealer options and the sources', (tester) async {
     final m = parseMedicine(_content)['fall_armyworm']!;
     await pumpApp(tester, Scaffold(body: SingleChildScrollView(child: MedicineCard(medicine: m))));
-    expect(find.text('Natural'), findsOneWidget);
+    // Natural first, as Plantix does: organic control before chemical.
+    expect(find.text('Natural · try first'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Natural · try first')).dy,
+        lessThan(tester.getTopLeft(find.text('Ask the dealer for')).dy));
     expect(find.text('Neem (azadirachtin)'), findsOneWidget);
     expect(find.text('Ask the dealer for'), findsOneWidget);
     expect(find.text('Emamectin benzoate'), findsOneWidget);

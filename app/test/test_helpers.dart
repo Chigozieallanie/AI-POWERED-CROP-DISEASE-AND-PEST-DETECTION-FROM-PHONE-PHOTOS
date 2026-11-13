@@ -1,6 +1,7 @@
 import 'package:crop_check/app.dart';
 import 'package:crop_check/data/leaf_camera.dart';
 import 'package:crop_check/data/services.dart';
+import 'package:crop_check/data/voice.dart';
 import 'package:crop_check/domain/models.dart';
 import 'package:crop_check/providers.dart';
 import 'package:crop_check/theme.dart';
@@ -9,6 +10,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Records what was read aloud instead of speaking.
+class FakeVoice implements Voice {
+  final spoken = <String>[];
+  int stops = 0;
+  @override
+  Future<void> speak(String text) async => spoken.add(text);
+  @override
+  Future<void> stop() async => stops++;
+}
+
+/// Records what was shared instead of opening the share sheet.
+class FakeSharer implements Sharer {
+  final shared = <(String, List<String>)>[];
+  @override
+  Future<void> share(String text, {List<String> files = const []}) async => shared.add((text, files));
+}
 
 /// Offline content with nothing in it. Screens under test should not need any.
 class FakeContent implements ContentRepository {
@@ -65,6 +83,8 @@ Future<List<Override>> _overrides(
   return [
     preferencesProvider.overrideWithValue(preferences),
     contentProvider.overrideWithValue(content ?? FakeContent()),
+    voiceProvider.overrideWithValue(FakeVoice()),
+    sharerProvider.overrideWithValue(FakeSharer()),
     if (engine != null) diagnosisProvider.overrideWithValue(engine),
     if (camera != null) leafCameraProvider.overrideWith((ref) => camera),
   ];
