@@ -14,13 +14,10 @@ from app.inference import decode_image
 from app.models import Contribution, Crop, Pack, Place, Report, Tenant
 from app.packs import latest_packs, version_key
 from app.schemas import CreatedOut, PackOut, PacksOut, ReportIn, TenantConfigOut
-from app.security import client_ip
+from app.shared.api.rate_limit import rate_limited
 from app.storage import LocalStorage
 
 
-def rate_limited(request: Request) -> None:
-    if not request.app.state.app_limiter.allow(client_ip(request)):
-        raise ApiError(429, "rate_limited", "Too many requests this minute.")
 
 
 router = APIRouter(prefix="/app/v1", tags=["Mobile app"], dependencies=[Depends(rate_limited)])

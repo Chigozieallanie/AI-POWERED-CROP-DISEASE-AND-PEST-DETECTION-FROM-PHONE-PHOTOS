@@ -17,12 +17,8 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from app.shared.domain.crop import Crop  # noqa: F401  Re-exported for old imports.
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-
-
-class Crop(StrEnum):
-    cassava = "cassava"
-    maize = "maize"
 
 
 class ClassKind(StrEnum):

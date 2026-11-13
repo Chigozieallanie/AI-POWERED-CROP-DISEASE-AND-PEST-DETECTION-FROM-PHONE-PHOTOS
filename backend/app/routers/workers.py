@@ -25,7 +25,7 @@ from app.models import (
     Worker,
     WorkerSession,
 )
-from app.security import client_ip
+from app.shared.api.rate_limit import rate_limited
 from app.workers_auth import (
     CodeSender,
     admin_worker,
@@ -41,9 +41,6 @@ from app.workers_auth import (
 VERDICTS = r"^(problem_found|weak_evidence|healthy|not_sure)$"
 
 
-def rate_limited(request: Request) -> None:
-    if not request.app.state.app_limiter.allow(client_ip(request)):
-        raise ApiError(429, "rate_limited", "Too many requests this minute.")
 
 
 router = APIRouter(prefix="/app/v1", tags=["Paid tier"], dependencies=[Depends(rate_limited)])

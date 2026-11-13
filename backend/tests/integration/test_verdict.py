@@ -5,7 +5,7 @@ import pytest
 
 from app.verdict import LeafScore, plant_verdict
 
-DATA = json.loads((Path(__file__).parents[2] / "content/verdict_cases.json").read_text())
+DATA = json.loads((Path(__file__).parents[3] / "content/verdict_cases.json").read_text())
 
 
 @pytest.mark.parametrize("case", DATA["cases"], ids=lambda case: case["name"])

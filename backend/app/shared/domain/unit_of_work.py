@@ -1,0 +1,13 @@
+from typing import Protocol, Self
+
+
+class UnitOfWork(Protocol):
+    """One atomic change. Leaving the block without commit() rolls back."""
+
+    def __enter__(self) -> Self: ...
+
+    def __exit__(self, *args: object) -> None: ...
+
+    def commit(self) -> None: ...
+
+    def rollback(self) -> None: ...
