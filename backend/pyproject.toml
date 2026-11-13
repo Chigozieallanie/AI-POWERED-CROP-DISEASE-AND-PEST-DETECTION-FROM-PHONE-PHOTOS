@@ -49,13 +49,15 @@ source_modules = [
     "app.partners.application",
     "app.fieldwork.domain",
     "app.fieldwork.application",
+    "app.distribution.domain",
+    "app.distribution.application",
 ]
 forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "sqladmin"]
 
 [[tool.importlinter.contracts]]
 name = "Layers point inward"
 type = "layers"
-containers = ["app.shared", "app.diagnosis", "app.advisory", "app.partners", "app.fieldwork"]
+containers = ["app.shared", "app.diagnosis", "app.advisory", "app.partners", "app.fieldwork", "app.distribution"]
 layers = ["api", "infrastructure", "(application)", "domain"]
 
 [[tool.importlinter.contracts]]
@@ -81,3 +83,9 @@ name = "Fieldwork core does not reach into other areas"
 type = "forbidden"
 source_modules = ["app.fieldwork.domain", "app.fieldwork.application", "app.fieldwork.infrastructure"]
 forbidden_modules = ["app.diagnosis", "app.advisory", "app.partners", "app.distribution"]
+
+[[tool.importlinter.contracts]]
+name = "Distribution core does not reach into other areas"
+type = "forbidden"
+source_modules = ["app.distribution.domain", "app.distribution.application", "app.distribution.infrastructure"]
+forbidden_modules = ["app.diagnosis", "app.advisory", "app.partners", "app.fieldwork"]

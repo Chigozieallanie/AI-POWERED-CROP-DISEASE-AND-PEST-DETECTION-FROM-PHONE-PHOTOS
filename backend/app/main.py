@@ -19,7 +19,7 @@ from app.partners.infrastructure.repositories import PartnersUnitOfWork
 from app.advisory.api import routes as advisory_routes
 from app.partners.api import routes as partner_routes
 from app.fieldwork.api import routes as fieldwork_routes
-from app.routers import mobile
+from app.distribution.api import routes as distribution_routes
 from app.shared.api.rate_limit import IpRateLimiter
 
 UPLOAD_PATHS = ("/v1/diagnose", "/app/v1/contributions")
@@ -69,7 +69,7 @@ def create_app(registry: ModelRegistry | None = None) -> FastAPI:
     app.include_router(diagnosis_routes.partner_router)
     app.include_router(advisory_routes.partner_router)
     app.include_router(partner_routes.partner_router)
-    app.include_router(mobile.router)
+    app.include_router(distribution_routes.router)
     app.include_router(advisory_routes.mobile_router)
     app.include_router(partner_routes.mobile_router)
     app.include_router(diagnosis_routes.app_router)

@@ -127,7 +127,10 @@ class SqlUpgrades:
         return row.id
 
     def get(self, request_id: int) -> dict | None:
-        row = self.session.get(UpgradeRequest, request_id, with_for_update=True)
+        # Locked so two staff clicks cannot both decide the same request.
+        row = self.session.scalar(
+            select(UpgradeRequest).where(UpgradeRequest.id == request_id).with_for_update(of=UpgradeRequest)
+        )
         if row is None:
             return None
         return {"tenant_id": row.tenant_id, "plan_id": row.plan_id, "status": row.status.value}
@@ -146,6 +149,23 @@ class SqlOrganisations:
         self.session.execute(update(Tenant).where(Tenant.id == tenant_id).values(plan_id=plan_id))
 
 
+class SqlTenants:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def id_by_slug(self, slug: str) -> int | None:
+        return self.session.scalar(select(Tenant.id).where(Tenant.slug == slug))
+
+    def plan_id_by_name(self, name: str) -> int | None:
+        return self.session.scalar(select(Plan.id).where(Plan.name == name))
+
+    def add(self, name: str, slug: str, plan_id: int) -> int:
+        tenant = Tenant(name=name, slug=slug, plan_id=plan_id)
+        self.session.add(tenant)
+        self.session.flush()
+        return tenant.id
+
+
 class PartnersUnitOfWork(SqlUnitOfWork):
     def _attach(self, session: Session) -> None:
         self.keys = SqlApiKeys(session)
@@ -154,3 +174,4 @@ class PartnersUnitOfWork(SqlUnitOfWork):
         self.plans = SqlPlans(session)
         self.upgrades = SqlUpgrades(session)
         self.organisations = SqlOrganisations(session)
+        self.tenants = SqlTenants(session)

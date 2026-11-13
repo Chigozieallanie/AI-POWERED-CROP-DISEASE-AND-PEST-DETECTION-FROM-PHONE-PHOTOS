@@ -22,7 +22,7 @@ from app.models import (
     Tenant,
     UsageEvent,
 )
-from app.packs import publish_content_pack, publish_model
+from app.cli import publish_content_pack, publish_model
 from app.storage import LocalStorage
 
 

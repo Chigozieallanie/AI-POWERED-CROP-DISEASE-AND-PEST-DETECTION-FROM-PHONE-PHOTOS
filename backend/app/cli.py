@@ -1,122 +1,71 @@
-"""Staff commands. Run with: python -m app.cli <command> --help"""
+"""Staff commands. Run with: python -m app.cli <command> --help
+
+The functions here are the composition root for the command line: each builds the
+use case it needs. Tests call them too, so they return the stored rows.
+"""
 
 import argparse
-import csv
-import json
-from datetime import date
 from pathlib import Path
 
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
-from app.db import SessionLocal
-from app.models import (
-    Advice,
-    ApiKey,
-    ClassKind,
-    Crop,
-    Place,
-    PlaceType,
-    Plan,
-    ProblemClass,
-    Tenant,
-    Worker,
-    WorkerRole,
-)
-from app.packs import publish_content_pack, publish_model
-from app.security import new_key
-from app.workers_auth import normalise_phone
-
-TRUE_VALUES = {"1", "true", "yes", "y"}
+import app.orm  # noqa: F401  Loads every table so cross-area relationships resolve.
+from app.advisory.infrastructure.seed import add_places, seed_content
+from app.distribution.application.publish import PublishContent, PublishModel
+from app.distribution.infrastructure.files import LocalContentFiles, LocalModelFiles
+from app.distribution.infrastructure.orm import Pack
+from app.distribution.infrastructure.repositories import DistributionUnitOfWork
+from app.fieldwork.application.workers import AddWorker
+from app.fieldwork.domain.phone import normalise_phone
+from app.fieldwork.infrastructure.orm import Worker, WorkerRole
+from app.fieldwork.infrastructure.repositories import FieldworkUnitOfWork
+from app.partners.application.keys import IssueKey
+from app.partners.infrastructure.repositories import PartnersUnitOfWork, SqlTenants
+from app.partners.infrastructure.seed import seed_plans
+from app.shared.infrastructure.config import Settings, get_settings
+from app.shared.infrastructure.db import SessionLocal
+from app.shared.infrastructure.storage import LocalStorage
+from app.wiring import AdvisoryContent, PartnerOrganisations
 
 
 def seed(db: Session, content_dir: Path) -> None:
-    for item in json.loads((content_dir / "plans.json").read_text()):
-        if db.scalar(select(Plan).where(Plan.name == item["name"])) is None:
-            db.add(Plan(**item))
-
-    for item in json.loads((content_dir / "classes.json").read_text()):
-        db.merge(
-            ProblemClass(
-                id=item["id"],
-                crop=Crop(item["crop"]),
-                kind=ClassKind(item["kind"]),
-                name=item["name"],
-                technical_name=item.get("technical_name"),
-                referral_type=PlaceType(item["referral_type"]) if item.get("referral_type") else None,
-            )
-        )
-    db.flush()
-
-    # Existing advice is left alone so a re-seed cannot undo an agronomist's review.
-    for item in json.loads((content_dir / "advice.en.json").read_text()):
-        exists = db.scalar(
-            select(Advice).where(Advice.class_id == item["class_id"], Advice.language == "en")
-        )
-        if exists is None:
-            db.add(Advice(language="en", **item))
-
-    has_places = (db.scalar(select(func.count()).select_from(Place)) or 0) > 0
-    if not has_places:
-        import_places(db, content_dir / "sample_places.csv")
+    """Load plans, classes, advice and, on an empty database, the sample places."""
+    seed_plans(db, content_dir)
+    seed_content(db, content_dir)
     db.commit()
 
 
 def import_places(db: Session, path: Path) -> int:
-    with path.open(newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    for row in rows:
-        db.add(
-            Place(
-                type=PlaceType(row["type"]),
-                name=row["name"],
-                phone=row.get("phone") or None,
-                latitude=float(row["latitude"]),
-                longitude=float(row["longitude"]),
-                district=row["district"],
-                landmark=row.get("landmark") or None,
-                hours=row.get("hours") or None,
-                stocks=row.get("stocks") or None,
-                certified=row.get("certified", "").strip().lower() in TRUE_VALUES,
-                last_checked=date.fromisoformat(row["last_checked"]) if row.get("last_checked") else None,
-                source=row.get("source") or None,
-                # A row is sample data unless the file says otherwise.
-                is_sample=row.get("is_sample", "true").strip().lower() in TRUE_VALUES,
-            )
-        )
+    count = add_places(db, path)
     db.commit()
-    return len(rows)
+    return count
 
 
 def create_key(db: Session, slug: str, name: str | None, plan_name: str) -> str:
-    tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
-    if tenant is None:
-        plan = db.scalar(select(Plan).where(Plan.name == plan_name))
-        if plan is None:
-            raise SystemExit(f"Unknown plan: {plan_name}")
-        tenant = Tenant(name=name or slug, slug=slug, plan_id=plan.id)
-        db.add(tenant)
-        db.flush()
-    raw_key, prefix, key_hash = new_key()
-    db.add(ApiKey(tenant_id=tenant.id, key_hash=key_hash, prefix=prefix))
-    db.commit()
-    return raw_key
+    try:
+        return IssueKey(PartnersUnitOfWork(db))(slug, name, plan_name)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
 
 
 def create_worker(db: Session, slug: str, phone: str, name: str, role: str) -> Worker:
-    tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
-    if tenant is None:
+    tenant_id = SqlTenants(db).id_by_slug(slug)
+    if tenant_id is None:
         raise SystemExit(f"Unknown organisation: {slug}. Create it with create-key first.")
-    worker = Worker(
-        tenant_id=tenant.id,
-        phone=normalise_phone(phone, get_settings().default_country_code),
-        name=name,
-        role=WorkerRole(role),
-    )
-    db.add(worker)
-    db.commit()
-    return worker
+    country = get_settings().default_country_code
+    add = AddWorker(FieldworkUnitOfWork(db, PartnerOrganisations(db)), lambda raw: normalise_phone(raw, country))
+    return db.get(Worker, add(tenant_id, phone, name, role))
+
+
+def publish_content_pack(db: Session, settings: Settings) -> Pack:
+    files = LocalContentFiles(LocalStorage(settings.storage_dir), AdvisoryContent(db))
+    return db.get(Pack, PublishContent(DistributionUnitOfWork(db), files)().id)
+
+
+def publish_model(db: Session, settings: Settings, source: Path, min_app_version: str = "0.0.0") -> Pack:
+    """Install a trained model for the API and publish it as a pack for phones."""
+    files = LocalModelFiles(LocalStorage(settings.storage_dir), settings.model_dir)
+    return db.get(Pack, PublishModel(DistributionUnitOfWork(db), files)(source, min_app_version).id)
 
 
 def main() -> None:

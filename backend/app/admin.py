@@ -1,5 +1,4 @@
 import hmac
-from datetime import UTC, datetime
 from html import escape
 
 from fastapi import FastAPI, Request
@@ -8,30 +7,21 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqladmin import Admin, ModelView, action
 from sqladmin.authentication import AuthenticationBackend
 
-from app.config import Settings, get_settings
-from app.db import SessionLocal, engine
-from app.models import (
-    Advice,
-    ApiKey,
-    Contribution,
-    DiagnosisLog,
-    Farmer,
-    FarmerScan,
-    ModelVersion,
-    Pack,
-    Place,
-    Plan,
-    ProblemClass,
-    Report,
-    Tenant,
-    UpgradeRequest,
-    UpgradeStatus,
-    UsageEvent,
-    Worker,
-)
-from app.packs import publish_content_pack
-from app.security import IpRateLimiter, client_ip, new_key
-from app.workers_auth import normalise_phone
+import app.orm  # noqa: F401  Loads every table so cross-area relationships resolve.
+from app.advisory.infrastructure.orm import Advice, Place, ProblemClass, Report
+from app.cli import publish_content_pack
+from app.diagnosis.infrastructure.orm import Contribution, DiagnosisLog
+from app.distribution.infrastructure.orm import ModelVersion, Pack
+from app.fieldwork.domain.phone import normalise_phone
+from app.fieldwork.infrastructure.orm import Farmer, FarmerScan, Worker
+from app.partners.application.keys import IssueKeyForTenant
+from app.partners.application.upgrades import DecideUpgrade
+from app.partners.infrastructure.orm import ApiKey, Plan, Tenant, UpgradeRequest, UsageEvent
+from app.partners.infrastructure.repositories import PartnersUnitOfWork
+from app.shared.api.rate_limit import IpRateLimiter, client_ip
+from app.shared.infrastructure.clock import SystemClock
+from app.shared.infrastructure.config import Settings, get_settings
+from app.shared.infrastructure.db import SessionLocal, engine
 
 
 class StaffAuth(AuthenticationBackend):
@@ -74,15 +64,11 @@ class PlanAdmin(ModelView, model=Plan):
 
 
 def _generate_key(tenant_id: int) -> tuple[str, str]:
-    raw_key, prefix, key_hash = new_key()
     with SessionLocal() as db:
         tenant = db.get(Tenant, tenant_id)
         if tenant is None:
             raise ValueError("Unknown organisation")
-        db.add(ApiKey(tenant_id=tenant.id, key_hash=key_hash, prefix=prefix))
-        db.commit()
-        return tenant.name, raw_key
-
+        return tenant.name, IssueKeyForTenant(PartnersUnitOfWork(db))(tenant_id)
 
 class TenantAdmin(ModelView, model=Tenant):
     column_list = [Tenant.id, Tenant.name, Tenant.slug, Tenant.plan, Tenant.is_active]
@@ -233,15 +219,7 @@ class FarmerScanAdmin(ReadOnlyView, model=FarmerScan):
 
 def _decide_upgrade(request_id: int, approve: bool) -> None:
     with SessionLocal() as db:
-        upgrade = db.get(UpgradeRequest, request_id)
-        if upgrade is None or upgrade.status != UpgradeStatus.pending:
-            raise ValueError("Only pending requests can be decided.")
-        upgrade.status = UpgradeStatus.approved if approve else UpgradeStatus.rejected
-        upgrade.decided_at = datetime.now(UTC)
-        if approve:
-            upgrade.tenant.plan_id = upgrade.plan_id
-        db.commit()
-
+        DecideUpgrade(PartnersUnitOfWork(db), SystemClock())(request_id, approve)
 
 class UpgradeRequestAdmin(ModelView, model=UpgradeRequest):
     can_create = False

@@ -1,23 +1,17 @@
-import io
-import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import Settings, get_settings
-from app.db import get_db
-from app.errors import ApiError
-from app.models import Contribution, Crop, Pack, Place, Report, Tenant
-from app.packs import latest_packs, version_key
-from app.schemas import CreatedOut, PackOut, PacksOut, ReportIn, TenantConfigOut
+from app.distribution.api.schemas import PackOut, PacksOut
+from app.distribution.application.publish import LatestPacks
+from app.distribution.infrastructure.repositories import DistributionUnitOfWork, SqlPacks
 from app.shared.api.rate_limit import rate_limited
-from app.storage import LocalStorage
-
-
-
+from app.shared.domain.errors import NotFound
+from app.shared.infrastructure.config import Settings, get_settings
+from app.shared.infrastructure.db import get_db
+from app.shared.infrastructure.storage import LocalStorage
 
 router = APIRouter(prefix="/app/v1", tags=["Mobile app"], dependencies=[Depends(rate_limited)])
 
@@ -31,14 +25,14 @@ def packs_latest(
         packs=[
             PackOut(
                 id=pack.id,
-                kind=pack.kind.value,
+                kind=pack.kind,
                 name=pack.name,
                 version=pack.version,
                 sha256=pack.sha256,
                 size_bytes=pack.size_bytes,
                 download_url=f"/app/v1/packs/{pack.id}/download",
             )
-            for pack in latest_packs(db, app_version)
+            for pack in LatestPacks(DistributionUnitOfWork(db))(app_version)
         ]
     )
 
@@ -49,10 +43,10 @@ def pack_download(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> FileResponse:
-    pack = db.get(Pack, pack_id)
+    pack = SqlPacks(db).get(pack_id)
     path = LocalStorage(settings.storage_dir).path(pack.file) if pack else None
     if path is None or not path.is_file():
-        raise ApiError(404, "not_found", "That pack does not exist.")
+        raise NotFound("not_found", "That pack does not exist.")
     return FileResponse(
         path,
         media_type="application/octet-stream",

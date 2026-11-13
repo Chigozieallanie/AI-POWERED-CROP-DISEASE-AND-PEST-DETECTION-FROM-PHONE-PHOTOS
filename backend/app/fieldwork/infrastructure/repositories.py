@@ -13,7 +13,7 @@ from app.fieldwork.application.ports import (
 )
 from app.fieldwork.domain.access import WorkerAccess
 from app.fieldwork.domain.scans import DuplicateScan
-from app.fieldwork.infrastructure.orm import Farmer, FarmerScan, OtpCode, Worker, WorkerSession
+from app.fieldwork.infrastructure.orm import Farmer, FarmerScan, OtpCode, Worker, WorkerRole, WorkerSession
 from app.shared.infrastructure.unit_of_work import SqlUnitOfWork
 
 
@@ -84,6 +84,12 @@ class SqlWorkers:
     def by_phone(self, phone: str) -> WorkerAccess | None:
         worker = self.session.scalar(select(Worker).where(Worker.phone == phone, Worker.is_active.is_(True)))
         return to_access(worker, self.organisations) if worker else None
+
+    def add(self, tenant_id: int, phone: str, name: str, role: str) -> int:
+        worker = Worker(tenant_id=tenant_id, phone=phone, name=name, role=WorkerRole(role))
+        self.session.add(worker)
+        self.session.flush()
+        return worker.id
 
 
 class SqlSessions:
