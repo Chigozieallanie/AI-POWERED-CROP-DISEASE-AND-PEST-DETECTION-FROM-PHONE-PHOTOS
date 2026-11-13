@@ -26,26 +26,14 @@ class ScansNotifier extends Notifier<List<PlantResult>> {
 
   void deleteAll() => state = const [];
 
-  /// Swaps in a re-run result under the same id, in the same place.
+  /// Swaps in a re-run result under the same id, in the same place, keeping the scan time.
   void replace(String id, PlantResult result) => state = [
         for (final scan in state)
-          if (scan.id == id)
-            PlantResult(
-              id: id,
-              crop: result.crop,
-              state: result.state,
-              findings: result.findings,
-              acceptedLeaves: result.acceptedLeaves,
-              imagePaths: result.imagePaths,
-              modelVersion: result.modelVersion,
-              createdAt: scan.createdAt,
-              setAside: result.setAside,
-              cropDetected: result.cropDetected,
-              leaves: result.leaves,
-            )
-          else
-            scan,
+          if (scan.id == id) result.copy(id: id, createdAt: scan.createdAt, groupId: scan.groupId) else scan,
       ];
+
+  /// Results from the same check, one per crop, in the order they were saved.
+  List<PlantResult> group(String groupId) => [for (final s in state.reversed) if (s.groupId == groupId) s];
 
   PlantResult? byId(String id) {
     for (final scan in state) {

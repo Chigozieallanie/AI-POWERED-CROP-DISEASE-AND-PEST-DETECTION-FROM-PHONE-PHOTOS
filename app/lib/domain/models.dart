@@ -76,6 +76,7 @@ class PlantResult {
     this.setAside = 0,
     this.cropDetected = true,
     this.leaves = const [],
+    this.groupId,
   });
 
   final String id;
@@ -96,18 +97,34 @@ class PlantResult {
   /// Each leaf photo that was scored, with its spots once located.
   final List<LeafReport> leaves;
 
-  PlantResult withLeaves(List<LeafReport> leaves) => PlantResult(
-        id: id,
+  /// Shared by the results of one check that had leaves of more than one crop.
+  final String? groupId;
+
+  PlantResult withLeaves(List<LeafReport> leaves) => copy(leaves: leaves);
+
+  PlantResult withGroup(String groupId) => copy(groupId: groupId);
+
+  PlantResult copy({
+    String? id,
+    List<LeafReport>? leaves,
+    String? groupId,
+    bool? cropDetected,
+    int? setAside,
+    DateTime? createdAt,
+  }) =>
+      PlantResult(
+        id: id ?? this.id,
         crop: crop,
         state: state,
         findings: findings,
         acceptedLeaves: acceptedLeaves,
         imagePaths: imagePaths,
         modelVersion: modelVersion,
-        createdAt: createdAt,
-        setAside: setAside,
-        cropDetected: cropDetected,
-        leaves: leaves,
+        createdAt: createdAt ?? this.createdAt,
+        setAside: setAside ?? this.setAside,
+        cropDetected: cropDetected ?? this.cropDetected,
+        leaves: leaves ?? this.leaves,
+        groupId: groupId ?? this.groupId,
       );
 }
 

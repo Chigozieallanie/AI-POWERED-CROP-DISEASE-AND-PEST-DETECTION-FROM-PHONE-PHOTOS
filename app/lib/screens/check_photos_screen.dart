@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/services.dart';
 import '../domain/models.dart';
 import '../providers.dart';
 import '../theme.dart';
@@ -72,26 +73,49 @@ class _CheckPhotosScreenState extends ConsumerState<CheckPhotosScreen> with Sing
       await Future<void>.delayed(const Duration(milliseconds: 250));
       if (!mounted) return;
       setState(() => _step = _Step.problems);
-      var result = await service.diagnose(accepted);
-      if (!mounted) return;
-      setState(() => _step = _Step.spots);
-      final problems = {for (final f in result.findings) f.classId};
-      final leaves = <LeafReport>[];
-      for (final leaf in result.leaves) {
-        if (!problems.contains(leaf.label)) {
-          leaves.add(leaf);
-          continue;
-        }
-        if (mounted) setState(() => _current = leaf.path);
-        leaves.add(leaf.withSpots(await service.locate(leaf.path, result.crop, leaf.label)));
+      // Leaves of each crop are checked with that crop's model, so a mixed set of
+      // photos gives one result per crop instead of ignoring the smaller group.
+      final groups = <Crop, List<String>>{};
+      for (final p in accepted) {
+        groups.putIfAbsent(_checks[p]!.crop!, () => []).add(p);
       }
-      result = result.withLeaves(leaves);
-      scans.add(result);
+      final crops = groups.keys.toList()..sort((a, b) => groups[b]!.length.compareTo(groups[a]!.length));
+      final groupId = crops.length > 1 ? DateTime.now().microsecondsSinceEpoch.toString() : null;
+      final results = <PlantResult>[];
+      for (final crop in crops) {
+        var r = groupId == null
+            ? await service.diagnose(groups[crop]!)
+            : (await service.diagnose(groups[crop]!, crop: crop))
+                .copy(id: '$groupId-${crop.name}', cropDetected: true, setAside: 0, groupId: groupId);
+        if (!mounted) return;
+        setState(() => _step = _Step.spots);
+        r = await _markSpots(service, r);
+        results.add(r);
+      }
+      for (final r in results.reversed) {
+        scans.add(r);
+      }
+      final result = results.first;
       router.pushReplacement('/result/${result.id}');
     } catch (error) {
       _scan.stop();
       if (mounted) setState(() => _error = 'The photos could not be checked. Try again.');
     }
+  }
+
+  /// Locates the problem on each leaf that shows one.
+  Future<PlantResult> _markSpots(DiagnosisService service, PlantResult result) async {
+    final problems = {for (final f in result.findings) f.classId};
+    final leaves = <LeafReport>[];
+    for (final leaf in result.leaves) {
+      if (!problems.contains(leaf.label)) {
+        leaves.add(leaf);
+        continue;
+      }
+      if (mounted) setState(() => _current = leaf.path);
+      leaves.add(leaf.withSpots(await service.locate(leaf.path, result.crop, leaf.label)));
+    }
+    return result.withLeaves(leaves);
   }
 
   @override

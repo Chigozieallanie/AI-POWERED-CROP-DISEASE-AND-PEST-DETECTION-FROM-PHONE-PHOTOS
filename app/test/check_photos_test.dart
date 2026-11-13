@@ -65,4 +65,24 @@ void main() {
     final saved = container.read(scansProvider).single;
     expect(saved.leaves.every((l) => l.spots.isNotEmpty), isTrue);
   });
+
+  testWidgets('mixed crops: each crop is checked and both results are saved', (tester) async {
+    final engine = FakeEngine({
+      'm1.jpg': const PhotoCheck(PhotoStatus.accepted, crop: Crop.maize),
+      'c1.jpg': const PhotoCheck(PhotoStatus.accepted, crop: Crop.cassava),
+      'm2.jpg': const PhotoCheck(PhotoStatus.accepted, crop: Crop.maize),
+    });
+    final container = await pumpRouter(tester, location: '/home', engine: engine);
+    container.read(routerProvider).push('/check', extra: CaptureSession(['m1.jpg', 'c1.jpg', 'm2.jpg']));
+    await settle(tester);
+    await settle(tester);
+    final calls = {for (final (paths, crop) in engine.diagnoseCalls) crop: paths};
+    expect(calls[Crop.maize], ['m1.jpg', 'm2.jpg']);
+    expect(calls[Crop.cassava], ['c1.jpg']);
+    final scans = container.read(scansProvider);
+    expect(scans.map((s) => s.crop).toSet(), {Crop.maize, Crop.cassava});
+    expect(scans.every((s) => s.cropDetected && s.setAside == 0), isTrue);
+    expect(scans.map((s) => s.groupId).toSet(), hasLength(1));
+    expect(scans.first.groupId, isNotNull);
+  });
 }

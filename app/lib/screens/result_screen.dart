@@ -63,9 +63,13 @@ class ResultScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
             children: [
+              if (scan.groupId != null) ...[
+                _CropSwitch(key: const Key('crop-switch'), current: scan, results: ref.read(scansProvider.notifier).group(scan.groupId!)),
+                const SizedBox(height: 12),
+              ],
               _MarkedPhotos(scan: scan, nameOf: nameOf),
               const SizedBox(height: 12),
-              _CropNote(scan: scan),
+              if (scan.groupId == null) _CropNote(scan: scan),
               const SizedBox(height: 8),
               ...switch (scan.state) {
                 VerdictState.problemFound || VerdictState.weakEvidence => [
@@ -484,6 +488,31 @@ class _ActionBar extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// One chip per crop when a check had leaves of more than one crop.
+class _CropSwitch extends StatelessWidget {
+  const _CropSwitch({super.key, required this.current, required this.results});
+  final PlantResult current;
+  final List<PlantResult> results;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = accentText(Theme.of(context));
+    return Wrap(spacing: 8, runSpacing: 8, children: [
+      for (final r in results)
+        ChoiceChip(
+          selected: r.id == current.id,
+          showCheckmark: false,
+          avatar: Icon(r.crop == Crop.cassava ? Icons.grass_rounded : Icons.agriculture_rounded,
+              color: r.id == current.id ? accent : null),
+          label: Text('${r.crop.label} · ${r.imagePaths.length} ${r.imagePaths.length == 1 ? 'photo' : 'photos'}'),
+          onSelected: (_) {
+            if (r.id != current.id) context.pushReplacement('/result/${r.id}');
+          },
+        ),
+    ]);
   }
 }
 

@@ -183,4 +183,21 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('step-1')), 300, scrollable: find.byType(Scrollable).first);
     expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
   });
+
+  testWidgets('a mixed check shows a crop switch and opens the other crop', (tester) async {
+    final maize = _result(problem: true).withGroup('g1');
+    final cassava = PlantResult(
+      id: 'r1', crop: Crop.cassava, state: VerdictState.healthy, findings: const [], acceptedLeaves: 1,
+      imagePaths: const ['c.jpg'], modelVersion: 'fake', createdAt: DateTime(2026, 11, 13), groupId: 'g1',
+    );
+    final (container, _) = await _open(tester, maize);
+    container.read(scansProvider.notifier).add(cassava);
+    await settle(tester);
+    final switcher = find.byKey(const Key('crop-switch'));
+    expect(find.descendant(of: switcher, matching: find.text('Maize · 3 photos')), findsOneWidget);
+    expect(find.descendant(of: switcher, matching: find.text('Cassava · 1 photo')), findsOneWidget);
+    await tester.tap(find.text('Cassava · 1 photo'));
+    await settle(tester);
+    expect(find.text('Cassava result'), findsOneWidget);
+  });
 }
