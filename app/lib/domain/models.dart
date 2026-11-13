@@ -18,8 +18,11 @@ enum PhotoStatus {
 }
 
 class PhotoCheck {
-  const PhotoCheck(this.status);
+  const PhotoCheck(this.status, {this.crop});
   final PhotoStatus status;
+
+  /// The crop the leaf check saw, for accepted photos.
+  final Crop? crop;
 }
 
 enum VerdictState { problemFound, weakEvidence, healthy, notSure }
@@ -57,6 +60,8 @@ class PlantResult {
     required this.imagePaths,
     required this.modelVersion,
     required this.createdAt,
+    this.setAside = 0,
+    this.cropDetected = true,
   });
 
   final String id;
@@ -67,6 +72,12 @@ class PlantResult {
   final List<String> imagePaths;
   final String modelVersion;
   final DateTime createdAt;
+
+  /// Leaf photos of the other crop, left out of this result.
+  final int setAside;
+
+  /// False when the farmer chose the crop with "Check as …".
+  final bool cropDetected;
 }
 
 enum ClassKind { disease, pest, healthy }

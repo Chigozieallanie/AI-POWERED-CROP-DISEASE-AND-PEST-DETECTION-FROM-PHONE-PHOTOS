@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:tflite_flutter/tflite_flutter.dart';
 
+import '../domain/crop_detection.dart';
 import '../domain/models.dart';
 import '../domain/verdict.dart';
 import 'services.dart';
@@ -14,7 +15,6 @@ import 'services.dart';
 // Same starting values as the backend (backend/app/config.py).
 const minSharpness = 30.0;
 const minBrightness = 40.0;
-const gateMinScore = 0.6;
 
 class ModelCard {
   ModelCard.fromJson(Map<String, dynamic> json)
