@@ -67,3 +67,15 @@ def calibrate(probabilities: np.ndarray, temperature: float) -> np.ndarray:
 def class_id_for(crop: str, label: str) -> str:
     """Models say "healthy"; the class list has one healthy class per crop."""
     return f"{crop}_{HEALTHY}" if label == HEALTHY else label
+
+
+EXTENSION_OFFICE = "extension_office"
+
+
+def overall_referral(finding_referrals: list[str | None], state: str) -> str | None:
+    """Where to send the farmer: the top finding's place, nowhere if healthy, else extension."""
+    if finding_referrals:
+        return finding_referrals[0]
+    if state == "healthy":
+        return None
+    return EXTENSION_OFFICE

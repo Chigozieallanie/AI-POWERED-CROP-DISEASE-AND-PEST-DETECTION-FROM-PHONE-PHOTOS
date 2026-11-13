@@ -11,7 +11,8 @@ from app.admin import install_admin
 from app.config import get_settings
 from app.db import SessionLocal, get_db
 from app.errors import install_error_handlers
-from app.inference import ModelRegistry
+from app.diagnosis.api import routes as diagnosis_routes
+from app.diagnosis.infrastructure.models import ModelRegistry
 from app.models import UsageEvent
 from app.routers import mobile, partner, workers
 from app.security import IpRateLimiter
@@ -63,8 +64,10 @@ def create_app(registry: ModelRegistry | None = None) -> FastAPI:
             )
         return response
 
+    app.include_router(diagnosis_routes.partner_router)
     app.include_router(partner.router)
     app.include_router(mobile.router)
+    app.include_router(diagnosis_routes.app_router)
     app.include_router(workers.router)
 
     @app.get("/healthz", tags=["Operations"])

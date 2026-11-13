@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.inference import ModelCard
+from app.diagnosis.infrastructure.models import read_card
 from app.models import (
     Advice,
     ModelStatus,
@@ -147,7 +147,7 @@ def publish_model(
     model_file, card_file = source / "model.tflite", source / "model_card.json"
     if not model_file.is_file() or not card_file.is_file():
         raise FileNotFoundError(f"{source} needs model.tflite and model_card.json")
-    card = ModelCard.from_file(card_file)
+    card = read_card(card_file)
     version_key(card.version)
 
     declared = json.loads(card_file.read_text()).get("sha256")

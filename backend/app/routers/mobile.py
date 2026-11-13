@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.db import get_db
 from app.errors import ApiError
-from app.inference import decode_image
 from app.models import Contribution, Crop, Pack, Place, Report, Tenant
 from app.packs import latest_packs, version_key
 from app.schemas import CreatedOut, PackOut, PacksOut, ReportIn, TenantConfigOut
@@ -70,30 +69,6 @@ def create_report(body: ReportIn, db: Session = Depends(get_db)) -> Report:
     db.add(report)
     db.commit()
     return report
-
-
-@router.post("/contributions", response_model=CreatedOut, status_code=201)
-def create_contribution(
-    consent_version: Annotated[str, Form(min_length=1, max_length=32)],
-    crop: Annotated[Crop, Form()],
-    image: Annotated[UploadFile, File()],
-    predicted_class: Annotated[str | None, Form(max_length=64)] = None,
-    db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
-) -> Contribution:
-    decoded = decode_image(image.file.read(settings.max_image_bytes + 1), 0, settings)
-    # Saving only the pixels drops EXIF, which is where phones put GPS.
-    clean = io.BytesIO()
-    decoded.save(clean, "JPEG", quality=90)
-
-    key = f"contributions/{uuid.uuid4().hex}.jpg"
-    LocalStorage(settings.storage_dir).put_bytes(key, clean.getvalue())
-    contribution = Contribution(
-        consent_version=consent_version, crop=crop, predicted_class=predicted_class, file=key
-    )
-    db.add(contribution)
-    db.commit()
-    return contribution
 
 
 @router.get("/tenants/{slug}/config", response_model=TenantConfigOut)

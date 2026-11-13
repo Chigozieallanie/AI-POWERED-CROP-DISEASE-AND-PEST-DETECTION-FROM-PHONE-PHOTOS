@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.db import get_db
 from app.errors import ApiError
-from app.inference import diagnose as run_diagnosis
 from app.models import Advice, Crop, DiagnosisLog, PlaceType, ProblemClass, Tenant, UsageCounter
 from app.schemas import (
     AdviceOut,
@@ -31,69 +30,6 @@ router = APIRouter(prefix="/v1", tags=["Partner API"])
 
 def class_id_for(crop: str, label: str) -> str:
     return f"{crop}_{HEALTHY}" if label == HEALTHY else label
-
-
-@router.post("/diagnose", response_model=DiagnosisOut)
-def diagnose(
-    request: Request,
-    crop: Annotated[Crop, Form()],
-    images: Annotated[list[UploadFile], File(description="1 to 6 leaves from one plant")],
-    tenant: Tenant = Depends(metered_tenant),
-    db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
-) -> DiagnosisOut:
-    if len(images) > MAX_LEAVES:
-        raise ApiError(422, "invalid_request", f"Send at most {MAX_LEAVES} images.")
-    raw_images = [upload.file.read(settings.max_image_bytes + 1) for upload in images]
-    result = run_diagnosis(request.app.state.models, crop.value, raw_images, settings)
-
-    referrals = {c.id: c.referral_type for c in db.scalars(select(ProblemClass))}
-
-    def referral(class_id: str) -> str | None:
-        value = referrals.get(class_id)
-        return value.value if value else None
-
-    findings = [
-        FindingOut(
-            class_id=class_id_for(crop.value, finding.label),
-            certainty=finding.certainty,
-            leaf_count=finding.leaf_count,
-            experimental=finding.experimental,
-            referral_type=referral(class_id_for(crop.value, finding.label)),
-        )
-        for finding in result.verdict.findings
-    ]
-    if findings:
-        overall_referral = findings[0].referral_type
-    elif result.verdict.state == "healthy":
-        overall_referral = None
-    else:
-        overall_referral = PlaceType.extension_office.value
-
-    db.add(
-        DiagnosisLog(
-            tenant_id=tenant.id,
-            crop=crop,
-            verdict=result.verdict.state,
-            model_version=result.crop_version,
-        )
-    )
-    db.commit()
-
-    return DiagnosisOut(
-        crop=crop.value,
-        leaves=[
-            LeafOut(index=leaf.index, status=leaf.status, label=leaf.label, score=leaf.score)
-            for leaf in result.leaves
-        ],
-        verdict=VerdictOut(
-            state=result.verdict.state,
-            accepted_leaves=result.verdict.accepted_leaves,
-            findings=findings,
-            referral_type=overall_referral,
-        ),
-        model_versions={"gate": result.gate_version, "crop": result.crop_version},
-    )
 
 
 @router.get("/classes", response_model=list[ClassOut])

@@ -12,7 +12,8 @@ from sqlalchemy import text
 from app.cli import create_key, seed
 from app.config import get_settings
 from app.db import SessionLocal, engine
-from app.inference import ModelCard, ModelRegistry
+from app.diagnosis.domain.model import ModelCard
+from app.diagnosis.infrastructure.models import ModelRegistry
 from app.main import create_app
 
 ROOT = Path(__file__).resolve().parents[2]
