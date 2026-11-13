@@ -1,7 +1,7 @@
 import 'package:crop_check/domain/models.dart';
 import 'package:crop_check/providers.dart';
 import 'package:crop_check/screens/home_screen.dart';
-import 'package:crop_check/screens/photo_guide_screen.dart';
+import 'package:crop_check/widgets/photo_tips_sheet.dart';
 import 'package:crop_check/widgets/brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,8 +25,9 @@ void main() {
   testWidgets('Check a plant starts a scan', (tester) async {
     await pumpRouter(tester, location: '/home');
     await tester.tap(find.text('Check a plant'));
-    await tester.pumpAndSettle();
-    expect(find.byType(PhotoGuideScreen), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(PhotoTipsSheet), findsOneWidget);
   });
 
   testWidgets('recent checks appear when there are scans', (tester) async {

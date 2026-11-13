@@ -12,7 +12,6 @@ import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/nearby_screen.dart';
 import 'screens/organisations_screen.dart';
-import 'screens/photo_guide_screen.dart';
 import 'screens/place_screen.dart';
 import 'screens/result_screen.dart';
 import 'screens/settings_screen.dart';
@@ -20,6 +19,7 @@ import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme.dart';
 import 'widgets/nav_bar.dart';
+import 'widgets/photo_tips_sheet.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final settings = ref.read(settingsProvider.notifier);
@@ -69,7 +69,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(path: '/guide', builder: (_, _) => const PhotoGuideScreen()),
       GoRoute(path: '/capture', builder: (_, _) => const CaptureScreen()),
       GoRoute(
         path: '/check',
@@ -144,6 +143,17 @@ class _TabScaffold extends ConsumerWidget {
   }
 }
 
-/// Opens the photo tips the first time, then the camera. The crop is detected from the photos.
-void startScan(BuildContext context, WidgetRef ref) =>
-    context.push(ref.read(settingsProvider.notifier).guideDone ? '/capture' : '/guide');
+/// Opens the camera, showing the photo tips sheet first the first time.
+/// The crop is detected from the photos.
+void startScan(BuildContext context, WidgetRef ref) {
+  final settings = ref.read(settingsProvider.notifier);
+  if (settings.guideDone) {
+    context.push('/capture');
+    return;
+  }
+  final router = GoRouter.of(context);
+  showPhotoTips(context, onStart: () {
+    settings.finishGuide();
+    router.push('/capture');
+  });
+}

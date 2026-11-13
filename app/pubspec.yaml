@@ -30,6 +30,7 @@ flutter:
   assets:
     - assets/content/
     - assets/brand/
+    - assets/tips/
     - assets/models/gate/
     - assets/models/cassava/
     - assets/models/maize/

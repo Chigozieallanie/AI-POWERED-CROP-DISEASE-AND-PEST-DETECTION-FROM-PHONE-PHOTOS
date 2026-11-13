@@ -1,7 +1,7 @@
 import 'package:crop_check/screens/capture_screen.dart';
 import 'package:crop_check/screens/home_screen.dart';
 import 'package:crop_check/screens/library_screen.dart';
-import 'package:crop_check/screens/photo_guide_screen.dart';
+import 'package:crop_check/widgets/photo_tips_sheet.dart';
 import 'package:crop_check/widgets/nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,8 +28,9 @@ void main() {
   testWidgets('scan goes straight to the guide first, with no crop question', (tester) async {
     await pumpRouter(tester, location: '/home');
     await tester.tap(find.byKey(PlatNavBar.scanKey));
-    await tester.pumpAndSettle();
-    expect(find.byType(PhotoGuideScreen), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(PhotoTipsSheet), findsOneWidget);
   });
 
   testWidgets('scan goes to the camera once the guide is done', (tester) async {

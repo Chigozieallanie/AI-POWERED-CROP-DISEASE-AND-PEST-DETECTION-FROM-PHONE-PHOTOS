@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../widgets/common.dart';
+import '../widgets/photo_tips_sheet.dart';
 
 const maxLeaves = 6;
 
@@ -63,7 +64,16 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final full = _paths.length >= maxLeaves;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Photograph leaves')),
+      appBar: AppBar(
+        title: const Text('Photograph leaves'),
+        actions: [
+          IconButton(
+            tooltip: 'Photo tips',
+            icon: const Icon(Icons.lightbulb_outline_rounded),
+            onPressed: () => showPhotoTips(context, onStart: () {}, startLabel: 'Got it'),
+          ),
+        ],
+      ),
       body: Column(children: [
         Expanded(
           child: ListView(
