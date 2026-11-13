@@ -12,7 +12,7 @@ Last updated: 13 November 2026
   - **Cassava v0.1** (Google CropNet, centre 60% crop, threshold 0.8): 90% correct, 4.7% of confident answers wrong. Green mite removed, bacterial blight experimental. Licence unconfirmed.
   - **Maize v0.3** (Julians30 fine-tuned in notebook 03 on Makerere/NaCRRI photos plus KaraAgro fall armyworm): 96.8% correct, 0.5% of confident answers wrong; fall armyworm found 94.8% of the time. Fall armyworm stays experimental until tested on Ugandan armyworm photos.
   - Tools: `ml/evaluate_uganda.py` (final test), `ml/validate_models.py` (stress test), `ml/make_*_photos.py` (training zips), `ml/fetch_faw.sh` (fall armyworm photos).
-- **Phone app** (`app/`): Flutter, covering every farmer screen in the design. The three models run on the phone, offline (`lib/data/tflite_diagnosis.dart`); the demo engine is only a fallback. 22 tests pass. Models are copied into `app/assets/models/` from `ml/export_v3/`.
+- **Phone app** (`app/`): Flutter, branded **PlatCare** (Joel's logo in `app/assets/brand/src`, launcher icon, native and animated splash). Restyled after popular plant apps: mint pages, rounded cards, a floating bottom bar with a centre scan button, tool tiles on Home, and a "For organisations" card in Settings (the only entry to the paid tier; farmers never see upgrade prompts). The three models run on the phone, offline (`lib/data/tflite_diagnosis.dart`); the demo engine is only a fallback. 42 tests pass. Models are copied into `app/assets/models/` from `ml/export_v3/`.
 
 ## Not in git
 
@@ -23,7 +23,7 @@ Last updated: 13 November 2026
 ## Next
 
 1. Test the app end to end on the phone with the new models.
-2. Add paid-tier screens to the app, and connect a real sign-in code provider.
+2. Paid-tier screens in the app (sign-in, plans, mobile money payment, farmer records), and a real sign-in code provider.
 3. Put the backend online.
 4. Pests still missing: whitefly (NaCRRI photos, licence to confirm), green mite and mealybug (no open photos).
 5. Later: agronomist review of advice, real Wakiso dealer list, CropNet licence, Ugandan fall armyworm photos.
