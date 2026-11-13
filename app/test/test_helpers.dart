@@ -1,4 +1,5 @@
 import 'package:crop_check/app.dart';
+import 'package:crop_check/data/leaf_camera.dart';
 import 'package:crop_check/data/services.dart';
 import 'package:crop_check/domain/models.dart';
 import 'package:crop_check/providers.dart';
@@ -27,13 +28,14 @@ class FakeContent implements ContentRepository {
   List<String> districts() => const [];
 }
 
-Future<List<Override>> _overrides(Map<String, Object> prefs, [DiagnosisService? engine]) async {
+Future<List<Override>> _overrides(Map<String, Object> prefs, [DiagnosisService? engine, LeafCamera? camera]) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
   return [
     preferencesProvider.overrideWithValue(preferences),
     contentProvider.overrideWithValue(FakeContent()),
     if (engine != null) diagnosisProvider.overrideWithValue(engine),
+    if (camera != null) leafCameraProvider.overrideWith((ref) => camera),
   ];
 }
 
@@ -59,12 +61,13 @@ Future<ProviderContainer> pumpRouter(
   required String location,
   Map<String, Object> prefs = const {'welcome_done': true},
   DiagnosisService? engine,
+  LeafCamera? camera,
 }) async {
-  final container = ProviderContainer(overrides: await _overrides(prefs, engine));
+  final container = ProviderContainer(overrides: await _overrides(prefs, engine, camera));
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CropCheckApp()));
   container.read(routerProvider).go(location);
-  await tester.pumpAndSettle();
+  await settle(tester);
   return container;
 }
 
@@ -73,4 +76,12 @@ double contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
   final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
   return (hi + 0.05) / (lo + 0.05);
+}
+
+/// Lets routes and sheets finish opening. Unlike pumpAndSettle it also works on
+/// screens with looping animations (the camera scan line, the tips pictures).
+Future<void> settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+  await tester.pump(const Duration(milliseconds: 600));
 }

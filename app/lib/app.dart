@@ -19,7 +19,6 @@ import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme.dart';
 import 'widgets/nav_bar.dart';
-import 'widgets/photo_tips_sheet.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final settings = ref.read(settingsProvider.notifier);
@@ -143,17 +142,6 @@ class _TabScaffold extends ConsumerWidget {
   }
 }
 
-/// Opens the camera, showing the photo tips sheet first the first time.
+/// Opens the camera. The camera screen shows the photo tips by itself for the first scans.
 /// The crop is detected from the photos.
-void startScan(BuildContext context, WidgetRef ref) {
-  final settings = ref.read(settingsProvider.notifier);
-  if (settings.guideDone) {
-    context.push('/capture');
-    return;
-  }
-  final router = GoRouter.of(context);
-  showPhotoTips(context, onStart: () {
-    settings.finishGuide();
-    router.push('/capture');
-  });
-}
+void startScan(BuildContext context, WidgetRef ref) => context.push('/capture');

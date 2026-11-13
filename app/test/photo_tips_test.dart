@@ -34,12 +34,10 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpRouter(tester, location: '/home');
     await tester.tap(find.byKey(PlatNavBar.scanKey));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
     await tester.ensureVisible(find.byKey(PhotoTipsSheet.nextKey));
     await tester.tap(find.byKey(PhotoTipsSheet.nextKey));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
     expect(find.text('Use daylight'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -47,7 +45,7 @@ void main() {
   testWidgets('first scan shows the tips as a bottom sheet, not a page', (tester) async {
     await pumpRouter(tester, location: '/home');
     await tester.tap(find.byKey(PlatNavBar.scanKey));
-    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(PhotoTipsSheet), findsOneWidget);
     expect(find.text('Get close'), findsOneWidget);
@@ -67,11 +65,10 @@ void main() {
     }
   });
 
-  testWidgets('Start opens the camera and remembers the tips were seen', (tester) async {
+  testWidgets('Start closes the tips and leaves the camera open', (tester) async {
     final container = await pumpRouter(tester, location: '/home');
     await tester.tap(find.byKey(PlatNavBar.scanKey));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
     for (var i = 0; i < 3; i++) {
       await _next(tester);
     }
@@ -82,14 +79,13 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(PhotoTipsSheet), findsNothing);
     expect(find.byType(CaptureScreen), findsOneWidget);
-    expect(container.read(settingsProvider.notifier).guideDone, isTrue);
+    expect(container.read(settingsProvider.notifier).tipsShown, 1);
   });
 
   testWidgets('tips can be opened again from the camera screen', (tester) async {
-    await pumpRouter(tester, location: '/capture', prefs: {'welcome_done': true, 'guide_done': true});
+    await pumpRouter(tester, location: '/capture', prefs: {'welcome_done': true, 'tips_shown': 3});
     await tester.tap(find.byTooltip('Photo tips'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
     expect(find.byType(PhotoTipsSheet), findsOneWidget);
   });
 }

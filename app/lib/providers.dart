@@ -56,6 +56,9 @@ class ScansNotifier extends Notifier<List<PlantResult>> {
 
 final scansProvider = NotifierProvider<ScansNotifier, List<PlantResult>>(ScansNotifier.new);
 
+/// Times the photo tips open by themselves on the camera screen.
+const tipsAutoShows = 3;
+
 class SettingsNotifier extends Notifier<bool> {
   static const _welcomeKey = 'welcome_done';
   static const _sharingKey = 'photo_sharing';
@@ -77,6 +80,13 @@ class SettingsNotifier extends Notifier<bool> {
   }
 
   Future<void> finishGuide() => _prefs.setBool(_guideKey, true);
+
+  static const _tipsKey = 'tips_shown';
+
+  /// How many times the photo tips opened by themselves. They stop after [tipsAutoShows].
+  int get tipsShown => _prefs.getInt(_tipsKey) ?? 0;
+
+  Future<void> countTipsShown() => _prefs.setInt(_tipsKey, tipsShown + 1);
 
   Future<void> setSharing(bool value) async {
     await _prefs.setBool(_sharingKey, value);

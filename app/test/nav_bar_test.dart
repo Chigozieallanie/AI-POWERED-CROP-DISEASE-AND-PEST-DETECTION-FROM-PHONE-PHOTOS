@@ -28,13 +28,12 @@ void main() {
   testWidgets('scan goes straight to the guide first, with no crop question', (tester) async {
     await pumpRouter(tester, location: '/home');
     await tester.tap(find.byKey(PlatNavBar.scanKey));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
     expect(find.byType(PhotoTipsSheet), findsOneWidget);
   });
 
   testWidgets('scan goes to the camera once the guide is done', (tester) async {
-    await pumpRouter(tester, location: '/home', prefs: {'welcome_done': true, 'guide_done': true});
+    await pumpRouter(tester, location: '/home', prefs: {'welcome_done': true, 'tips_shown': 3});
     await tester.tap(find.byKey(PlatNavBar.scanKey));
     await tester.pumpAndSettle();
     expect(find.byType(CaptureScreen), findsOneWidget);

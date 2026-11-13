@@ -25,8 +25,7 @@ void main() {
   testWidgets('Check a plant starts a scan', (tester) async {
     await pumpRouter(tester, location: '/home');
     await tester.tap(find.text('Check a plant'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
     expect(find.byType(PhotoTipsSheet), findsOneWidget);
   });
 
