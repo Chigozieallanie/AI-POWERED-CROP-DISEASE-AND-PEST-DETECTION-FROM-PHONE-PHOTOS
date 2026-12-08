@@ -1,0 +1,659 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2060 1100" width="2060" height="1100" role="img" aria-label="Entity relationship diagram of the CropCheck database: 19 tables in three groups, with tenants at the centre of the organisation, billing and paid-tier tables." font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">
+<rect class="zone" x="15" y="20" width="660" height="1070" rx="10" fill="#e9edf0"/>
+<text class="zt" x="35" y="62" font-size="18" font-weight="700" fill="#111">Organisations and billing</text>
+<rect class="zone" x="695" y="20" width="660" height="1070" rx="10" fill="#f6f7f8"/>
+<text class="zt" x="715" y="62" font-size="18" font-weight="700" fill="#111">Paid tier: workers and farmers</text>
+<rect class="zone" x="1375" y="20" width="680" height="1070" rx="10" fill="#e9edf0"/>
+<text class="zt" x="1395" y="62" font-size="18" font-weight="700" fill="#111">Content and app updates</text>
+<path d="M310 160.0 H316 V330.0 H380" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M310 350.0 H325 V330.0 H380" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M310 500.0 H334 V330.0 H380" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M310 690.0 H343 V330.0 H380" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M380 640.0 H356 V140.0 H380" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M380 390.0 H368 V140.0 H380" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M650 600.0 H660 V330.0 H650" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M650 620.0 H672 V140.0 H720" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M720 640.0 H684 V330.0 H650" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M720 370.0 H696 V330.0 H650" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M720 160.0 H708 V330.0 H650" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M990 390.0 H1002 V140.0 H990" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M990 660.0 H1014 V350.0 H990" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M990 680.0 H1026 V140.0 H990" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M1060 160.0 H1044 V140.0 H990" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M990 760.0 H1362 V140.0 H1400" fill="none" stroke="#7a838b" stroke-width="1.4" stroke-dasharray="5 4"/>
+<path d="M1400 660.0 H1376 V140.0 H1400" fill="none" stroke="#7a838b" stroke-width="1.4" stroke-dasharray="5 4"/>
+<path d="M1400 350.0 H1388 V140.0 H1400" fill="none" stroke="#111" stroke-width="1.4"/>
+<path d="M2010 530.0 H2030 V140.0 H2010" fill="none" stroke="#111" stroke-width="1.4"/>
+<g class="tbl"><rect x="40" y="100" width="270" height="170" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M40 130 V106 a6 6 0 0 1 6 -6 H304 a6 6 0 0 1 6 6 V130 Z" fill="#111"/>
+<text x="52" y="120" font-size="14" font-weight="700" fill="#fff">api_keys</text>
+<text x="50" y="144" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="102" y="144" fill="#111" font-weight="600">id</text>
+<text x="300" y="144" text-anchor="end" fill="#5c656d">int</text>
+<rect x="41" y="150" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="164" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="102" y="164" fill="#111" font-weight="400">tenant_id</text>
+<text x="300" y="164" text-anchor="end" fill="#5c656d">int</text>
+<text x="50" y="184" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="102" y="184" fill="#111" font-weight="400">key_hash</text>
+<text x="300" y="184" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<rect x="41" y="190" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="204" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="204" fill="#111" font-weight="400">prefix</text>
+<text x="300" y="204" text-anchor="end" fill="#5c656d">varchar(16)</text>
+<text x="50" y="224" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="224" fill="#111" font-weight="400">status</text>
+<text x="300" y="224" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="41" y="230" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="244" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="244" fill="#111" font-weight="400">created_at</text>
+<text x="300" y="244" text-anchor="end" fill="#5c656d">timestamptz</text>
+<text x="50" y="264" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="264" fill="#8a9299" font-weight="400">last_used_at</text>
+<text x="300" y="264" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="40" y="310" width="270" height="90" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M40 340 V316 a6 6 0 0 1 6 -6 H304 a6 6 0 0 1 6 6 V340 Z" fill="#111"/>
+<text x="52" y="330" font-size="14" font-weight="700" fill="#fff">usage_counters</text>
+<text x="50" y="354" font-size="10" font-weight="700" fill="#e8251a">PK FK</text>
+<text x="102" y="354" fill="#111" font-weight="600">tenant_id</text>
+<text x="300" y="354" text-anchor="end" fill="#5c656d">int</text>
+<rect x="41" y="360" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="374" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="102" y="374" fill="#111" font-weight="600">bucket</text>
+<text x="300" y="374" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="50" y="394" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="394" fill="#111" font-weight="400">count</text>
+<text x="300" y="394" text-anchor="end" fill="#5c656d">int</text>
+</g>
+<g class="tbl"><rect x="40" y="440" width="270" height="150" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M40 470 V446 a6 6 0 0 1 6 -6 H304 a6 6 0 0 1 6 6 V470 Z" fill="#111"/>
+<text x="52" y="460" font-size="14" font-weight="700" fill="#fff">usage_events</text>
+<text x="50" y="484" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="102" y="484" fill="#111" font-weight="600">id</text>
+<text x="300" y="484" text-anchor="end" fill="#5c656d">bigint</text>
+<rect x="41" y="490" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="504" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="102" y="504" fill="#111" font-weight="400">tenant_id</text>
+<text x="300" y="504" text-anchor="end" fill="#5c656d">int</text>
+<text x="50" y="524" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="524" fill="#111" font-weight="400">endpoint</text>
+<text x="300" y="524" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<rect x="41" y="530" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="544" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="544" fill="#111" font-weight="400">status</text>
+<text x="300" y="544" text-anchor="end" fill="#5c656d">int</text>
+<text x="50" y="564" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="564" fill="#111" font-weight="400">latency_ms</text>
+<text x="300" y="564" text-anchor="end" fill="#5c656d">int</text>
+<rect x="41" y="570" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="584" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="584" fill="#111" font-weight="400">created_at</text>
+<text x="300" y="584" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="40" y="630" width="270" height="150" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M40 660 V636 a6 6 0 0 1 6 -6 H304 a6 6 0 0 1 6 6 V660 Z" fill="#111"/>
+<text x="52" y="650" font-size="14" font-weight="700" fill="#fff">diagnosis_log</text>
+<text x="50" y="674" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="102" y="674" fill="#111" font-weight="600">id</text>
+<text x="300" y="674" text-anchor="end" fill="#5c656d">bigint</text>
+<rect x="41" y="680" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="694" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="102" y="694" fill="#111" font-weight="400">tenant_id</text>
+<text x="300" y="694" text-anchor="end" fill="#5c656d">int</text>
+<text x="50" y="714" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="714" fill="#111" font-weight="400">crop</text>
+<text x="300" y="714" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="41" y="720" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="734" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="734" fill="#111" font-weight="400">verdict</text>
+<text x="300" y="734" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="50" y="754" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="754" fill="#111" font-weight="400">model_version</text>
+<text x="300" y="754" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="41" y="760" width="268" height="20" fill="#f3f5f6"/>
+<text x="50" y="774" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="102" y="774" fill="#111" font-weight="400">created_at</text>
+<text x="300" y="774" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="380" y="100" width="270" height="150" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M380 130 V106 a6 6 0 0 1 6 -6 H644 a6 6 0 0 1 6 6 V130 Z" fill="#111"/>
+<text x="392" y="120" font-size="14" font-weight="700" fill="#fff">plans</text>
+<text x="390" y="144" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="442" y="144" fill="#111" font-weight="600">id</text>
+<text x="640" y="144" text-anchor="end" fill="#5c656d">int</text>
+<rect x="381" y="150" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="164" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="442" y="164" fill="#111" font-weight="400">name</text>
+<text x="640" y="164" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<text x="390" y="184" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="184" fill="#111" font-weight="400">monthly_quota</text>
+<text x="640" y="184" text-anchor="end" fill="#5c656d">int</text>
+<rect x="381" y="190" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="204" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="204" fill="#111" font-weight="400">rate_limit_per_minute</text>
+<text x="640" y="204" text-anchor="end" fill="#5c656d">int</text>
+<text x="390" y="224" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="224" fill="#111" font-weight="400">features</text>
+<text x="640" y="224" text-anchor="end" fill="#5c656d">json</text>
+<rect x="381" y="230" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="244" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="244" fill="#111" font-weight="400">price_ugx</text>
+<text x="640" y="244" text-anchor="end" fill="#5c656d">int</text>
+</g>
+<g class="tbl"><rect x="380" y="290" width="270" height="210" rx="6" fill="#fff" stroke="#e8251a" stroke-width="2"/>
+<path d="M380 320 V296 a6 6 0 0 1 6 -6 H644 a6 6 0 0 1 6 6 V320 Z" fill="#e8251a"/>
+<text x="392" y="310" font-size="14" font-weight="700" fill="#fff">tenants</text>
+<text x="390" y="334" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="442" y="334" fill="#111" font-weight="600">id</text>
+<text x="640" y="334" text-anchor="end" fill="#5c656d">int</text>
+<rect x="381" y="340" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="354" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="354" fill="#111" font-weight="400">name</text>
+<text x="640" y="354" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<text x="390" y="374" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="442" y="374" fill="#111" font-weight="400">slug</text>
+<text x="640" y="374" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<rect x="381" y="380" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="394" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="442" y="394" fill="#111" font-weight="400">plan_id</text>
+<text x="640" y="394" text-anchor="end" fill="#5c656d">int</text>
+<text x="390" y="414" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="414" fill="#111" font-weight="400">is_active</text>
+<text x="640" y="414" text-anchor="end" fill="#5c656d">bool</text>
+<rect x="381" y="420" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="434" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="434" fill="#8a9299" font-weight="400">logo_url</text>
+<text x="640" y="434" text-anchor="end" fill="#5c656d">varchar(500)</text>
+<text x="390" y="454" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="454" fill="#8a9299" font-weight="400">primary_color</text>
+<text x="640" y="454" text-anchor="end" fill="#5c656d">varchar(16)</text>
+<rect x="381" y="460" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="474" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="474" fill="#8a9299" font-weight="400">support_phone</text>
+<text x="640" y="474" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="390" y="494" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="494" fill="#111" font-weight="400">created_at</text>
+<text x="640" y="494" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="380" y="540" width="270" height="230" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M380 570 V546 a6 6 0 0 1 6 -6 H644 a6 6 0 0 1 6 6 V570 Z" fill="#111"/>
+<text x="392" y="560" font-size="14" font-weight="700" fill="#fff">upgrade_requests</text>
+<text x="390" y="584" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="442" y="584" fill="#111" font-weight="600">id</text>
+<text x="640" y="584" text-anchor="end" fill="#5c656d">int</text>
+<rect x="381" y="590" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="604" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="442" y="604" fill="#111" font-weight="400">tenant_id</text>
+<text x="640" y="604" text-anchor="end" fill="#5c656d">int</text>
+<text x="390" y="624" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="442" y="624" fill="#8a9299" font-weight="400">requested_by</text>
+<text x="640" y="624" text-anchor="end" fill="#5c656d">int</text>
+<rect x="381" y="630" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="644" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="442" y="644" fill="#111" font-weight="400">plan_id</text>
+<text x="640" y="644" text-anchor="end" fill="#5c656d">int</text>
+<text x="390" y="664" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="664" fill="#111" font-weight="400">payment_reference</text>
+<text x="640" y="664" text-anchor="end" fill="#5c656d">varchar(100)</text>
+<rect x="381" y="670" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="684" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="684" fill="#111" font-weight="400">payer_phone</text>
+<text x="640" y="684" text-anchor="end" fill="#5c656d">varchar(16)</text>
+<text x="390" y="704" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="704" fill="#111" font-weight="400">status</text>
+<text x="640" y="704" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="381" y="710" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="724" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="724" fill="#8a9299" font-weight="400">staff_note</text>
+<text x="640" y="724" text-anchor="end" fill="#5c656d">text</text>
+<text x="390" y="744" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="744" fill="#111" font-weight="400">created_at</text>
+<text x="640" y="744" text-anchor="end" fill="#5c656d">timestamptz</text>
+<rect x="381" y="750" width="268" height="20" fill="#f3f5f6"/>
+<text x="390" y="764" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="442" y="764" fill="#8a9299" font-weight="400">decided_at</text>
+<text x="640" y="764" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="720" y="100" width="270" height="170" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M720 130 V106 a6 6 0 0 1 6 -6 H984 a6 6 0 0 1 6 6 V130 Z" fill="#111"/>
+<text x="732" y="120" font-size="14" font-weight="700" fill="#fff">workers</text>
+<text x="730" y="144" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="782" y="144" fill="#111" font-weight="600">id</text>
+<text x="980" y="144" text-anchor="end" fill="#5c656d">int</text>
+<rect x="721" y="150" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="164" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="782" y="164" fill="#111" font-weight="400">tenant_id</text>
+<text x="980" y="164" text-anchor="end" fill="#5c656d">int</text>
+<text x="730" y="184" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="782" y="184" fill="#111" font-weight="400">phone</text>
+<text x="980" y="184" text-anchor="end" fill="#5c656d">varchar(16)</text>
+<rect x="721" y="190" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="204" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="204" fill="#111" font-weight="400">name</text>
+<text x="980" y="204" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<text x="730" y="224" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="224" fill="#111" font-weight="400">role</text>
+<text x="980" y="224" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="721" y="230" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="244" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="244" fill="#111" font-weight="400">is_active</text>
+<text x="980" y="244" text-anchor="end" fill="#5c656d">bool</text>
+<text x="730" y="264" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="264" fill="#111" font-weight="400">created_at</text>
+<text x="980" y="264" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="720" y="310" width="270" height="230" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M720 340 V316 a6 6 0 0 1 6 -6 H984 a6 6 0 0 1 6 6 V340 Z" fill="#111"/>
+<text x="732" y="330" font-size="14" font-weight="700" fill="#fff">farmers</text>
+<text x="730" y="354" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="782" y="354" fill="#111" font-weight="600">id</text>
+<text x="980" y="354" text-anchor="end" fill="#5c656d">int</text>
+<rect x="721" y="360" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="374" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="782" y="374" fill="#111" font-weight="400">tenant_id</text>
+<text x="980" y="374" text-anchor="end" fill="#5c656d">int</text>
+<text x="730" y="394" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="782" y="394" fill="#8a9299" font-weight="400">created_by</text>
+<text x="980" y="394" text-anchor="end" fill="#5c656d">int</text>
+<rect x="721" y="400" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="414" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="414" fill="#111" font-weight="400">name</text>
+<text x="980" y="414" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<text x="730" y="434" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="434" fill="#8a9299" font-weight="400">phone</text>
+<text x="980" y="434" text-anchor="end" fill="#5c656d">varchar(16)</text>
+<rect x="721" y="440" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="454" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="454" fill="#8a9299" font-weight="400">village</text>
+<text x="980" y="454" text-anchor="end" fill="#5c656d">varchar(120)</text>
+<text x="730" y="474" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="474" fill="#8a9299" font-weight="400">district</text>
+<text x="980" y="474" text-anchor="end" fill="#5c656d">varchar(100)</text>
+<rect x="721" y="480" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="494" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="494" fill="#8a9299" font-weight="400">notes</text>
+<text x="980" y="494" text-anchor="end" fill="#5c656d">text</text>
+<text x="730" y="514" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="514" fill="#111" font-weight="400">created_at</text>
+<text x="980" y="514" text-anchor="end" fill="#5c656d">timestamptz</text>
+<rect x="721" y="520" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="534" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="534" fill="#111" font-weight="400">updated_at</text>
+<text x="980" y="534" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="720" y="580" width="270" height="270" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M720 610 V586 a6 6 0 0 1 6 -6 H984 a6 6 0 0 1 6 6 V610 Z" fill="#111"/>
+<text x="732" y="600" font-size="14" font-weight="700" fill="#fff">farmer_scans</text>
+<text x="730" y="624" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="782" y="624" fill="#111" font-weight="600">id</text>
+<text x="980" y="624" text-anchor="end" fill="#5c656d">int</text>
+<rect x="721" y="630" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="644" font-size="10" font-weight="700" fill="#e8251a">FK UQ</text>
+<text x="782" y="644" fill="#111" font-weight="400">tenant_id</text>
+<text x="980" y="644" text-anchor="end" fill="#5c656d">int</text>
+<text x="730" y="664" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="782" y="664" fill="#111" font-weight="400">farmer_id</text>
+<text x="980" y="664" text-anchor="end" fill="#5c656d">int</text>
+<rect x="721" y="670" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="684" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="782" y="684" fill="#8a9299" font-weight="400">worker_id</text>
+<text x="980" y="684" text-anchor="end" fill="#5c656d">int</text>
+<text x="730" y="704" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="782" y="704" fill="#111" font-weight="400">client_id</text>
+<text x="980" y="704" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<rect x="721" y="710" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="724" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="724" fill="#111" font-weight="400">crop</text>
+<text x="980" y="724" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="730" y="744" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="744" fill="#111" font-weight="400">verdict</text>
+<text x="980" y="744" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="721" y="750" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="764" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="764" fill="#8a9299" font-weight="400">primary_class</text>
+<text x="980" y="764" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<text x="730" y="784" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="784" fill="#111" font-weight="400">findings</text>
+<text x="980" y="784" text-anchor="end" fill="#5c656d">json</text>
+<rect x="721" y="790" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="804" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="804" fill="#111" font-weight="400">model_version</text>
+<text x="980" y="804" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="730" y="824" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="824" fill="#111" font-weight="400">scanned_at</text>
+<text x="980" y="824" text-anchor="end" fill="#5c656d">timestamptz</text>
+<rect x="721" y="830" width="268" height="20" fill="#f3f5f6"/>
+<text x="730" y="844" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="782" y="844" fill="#111" font-weight="400">created_at</text>
+<text x="980" y="844" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="1060" y="100" width="270" height="130" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1060 130 V106 a6 6 0 0 1 6 -6 H1324 a6 6 0 0 1 6 6 V130 Z" fill="#111"/>
+<text x="1072" y="120" font-size="14" font-weight="700" fill="#fff">worker_sessions</text>
+<text x="1070" y="144" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1122" y="144" fill="#111" font-weight="600">id</text>
+<text x="1320" y="144" text-anchor="end" fill="#5c656d">int</text>
+<rect x="1061" y="150" width="268" height="20" fill="#f3f5f6"/>
+<text x="1070" y="164" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="1122" y="164" fill="#111" font-weight="400">worker_id</text>
+<text x="1320" y="164" text-anchor="end" fill="#5c656d">int</text>
+<text x="1070" y="184" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="1122" y="184" fill="#111" font-weight="400">token_hash</text>
+<text x="1320" y="184" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<rect x="1061" y="190" width="268" height="20" fill="#f3f5f6"/>
+<text x="1070" y="204" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1122" y="204" fill="#111" font-weight="400">expires_at</text>
+<text x="1320" y="204" text-anchor="end" fill="#5c656d">timestamptz</text>
+<text x="1070" y="224" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1122" y="224" fill="#111" font-weight="400">created_at</text>
+<text x="1320" y="224" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="1060" y="270" width="270" height="170" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1060 300 V276 a6 6 0 0 1 6 -6 H1324 a6 6 0 0 1 6 6 V300 Z" fill="#111"/>
+<text x="1072" y="290" font-size="14" font-weight="700" fill="#fff">otp_codes</text>
+<text x="1070" y="314" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1122" y="314" fill="#111" font-weight="600">id</text>
+<text x="1320" y="314" text-anchor="end" fill="#5c656d">int</text>
+<rect x="1061" y="320" width="268" height="20" fill="#f3f5f6"/>
+<text x="1070" y="334" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1122" y="334" fill="#111" font-weight="400">phone</text>
+<text x="1320" y="334" text-anchor="end" fill="#5c656d">varchar(16)</text>
+<text x="1070" y="354" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1122" y="354" fill="#111" font-weight="400">code_hash</text>
+<text x="1320" y="354" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<rect x="1061" y="360" width="268" height="20" fill="#f3f5f6"/>
+<text x="1070" y="374" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1122" y="374" fill="#111" font-weight="400">attempts</text>
+<text x="1320" y="374" text-anchor="end" fill="#5c656d">int</text>
+<text x="1070" y="394" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1122" y="394" fill="#111" font-weight="400">expires_at</text>
+<text x="1320" y="394" text-anchor="end" fill="#5c656d">timestamptz</text>
+<rect x="1061" y="400" width="268" height="20" fill="#f3f5f6"/>
+<text x="1070" y="414" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1122" y="414" fill="#8a9299" font-weight="400">consumed_at</text>
+<text x="1320" y="414" text-anchor="end" fill="#5c656d">timestamptz</text>
+<text x="1070" y="434" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1122" y="434" fill="#111" font-weight="400">created_at</text>
+<text x="1320" y="434" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="1400" y="100" width="270" height="150" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1400 130 V106 a6 6 0 0 1 6 -6 H1664 a6 6 0 0 1 6 6 V130 Z" fill="#111"/>
+<text x="1412" y="120" font-size="14" font-weight="700" fill="#fff">classes</text>
+<text x="1410" y="144" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1462" y="144" fill="#111" font-weight="600">id</text>
+<text x="1660" y="144" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<rect x="1401" y="150" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="164" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="164" fill="#111" font-weight="400">crop</text>
+<text x="1660" y="164" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1410" y="184" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="184" fill="#111" font-weight="400">kind</text>
+<text x="1660" y="184" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="1401" y="190" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="204" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="204" fill="#111" font-weight="400">name</text>
+<text x="1660" y="204" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<text x="1410" y="224" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="224" fill="#8a9299" font-weight="400">technical_name</text>
+<text x="1660" y="224" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<rect x="1401" y="230" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="244" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="244" fill="#8a9299" font-weight="400">referral_type</text>
+<text x="1660" y="244" text-anchor="end" fill="#5c656d">varchar(32)</text>
+</g>
+<g class="tbl"><rect x="1400" y="290" width="270" height="230" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1400 320 V296 a6 6 0 0 1 6 -6 H1664 a6 6 0 0 1 6 6 V320 Z" fill="#111"/>
+<text x="1412" y="310" font-size="14" font-weight="700" fill="#fff">advice</text>
+<text x="1410" y="334" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1462" y="334" fill="#111" font-weight="600">id</text>
+<text x="1660" y="334" text-anchor="end" fill="#5c656d">int</text>
+<rect x="1401" y="340" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="354" font-size="10" font-weight="700" fill="#e8251a">FK UQ</text>
+<text x="1462" y="354" fill="#111" font-weight="400">class_id</text>
+<text x="1660" y="354" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<text x="1410" y="374" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="1462" y="374" fill="#111" font-weight="400">language</text>
+<text x="1660" y="374" text-anchor="end" fill="#5c656d">varchar(8)</text>
+<rect x="1401" y="380" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="394" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="394" fill="#111" font-weight="400">steps_now</text>
+<text x="1660" y="394" text-anchor="end" fill="#5c656d">json</text>
+<text x="1410" y="414" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="414" fill="#111" font-weight="400">prevention</text>
+<text x="1660" y="414" text-anchor="end" fill="#5c656d">json</text>
+<rect x="1401" y="420" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="434" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="434" fill="#111" font-weight="400">do_not</text>
+<text x="1660" y="434" text-anchor="end" fill="#5c656d">json</text>
+<text x="1410" y="454" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="454" fill="#111" font-weight="400">safety</text>
+<text x="1660" y="454" text-anchor="end" fill="#5c656d">json</text>
+<rect x="1401" y="460" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="474" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="474" fill="#111" font-weight="400">review_status</text>
+<text x="1660" y="474" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1410" y="494" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="494" fill="#8a9299" font-weight="400">reviewer</text>
+<text x="1660" y="494" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<rect x="1401" y="500" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="514" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="514" fill="#8a9299" font-weight="400">reviewed_at</text>
+<text x="1660" y="514" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="1400" y="560" width="270" height="150" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1400 590 V566 a6 6 0 0 1 6 -6 H1664 a6 6 0 0 1 6 6 V590 Z" fill="#111"/>
+<text x="1412" y="580" font-size="14" font-weight="700" fill="#fff">contributions</text>
+<text x="1410" y="604" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1462" y="604" fill="#111" font-weight="600">id</text>
+<text x="1660" y="604" text-anchor="end" fill="#5c656d">int</text>
+<rect x="1401" y="610" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="624" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="624" fill="#111" font-weight="400">consent_version</text>
+<text x="1660" y="624" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1410" y="644" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="644" fill="#111" font-weight="400">crop</text>
+<text x="1660" y="644" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="1401" y="650" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="664" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="664" fill="#8a9299" font-weight="400">predicted_class</text>
+<text x="1660" y="664" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<text x="1410" y="684" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="684" fill="#111" font-weight="400">file</text>
+<text x="1660" y="684" text-anchor="end" fill="#5c656d">varchar(500)</text>
+<rect x="1401" y="690" width="268" height="20" fill="#f3f5f6"/>
+<text x="1410" y="704" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1462" y="704" fill="#111" font-weight="400">created_at</text>
+<text x="1660" y="704" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="1740" y="100" width="270" height="330" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1740 130 V106 a6 6 0 0 1 6 -6 H2004 a6 6 0 0 1 6 6 V130 Z" fill="#111"/>
+<text x="1752" y="120" font-size="14" font-weight="700" fill="#fff">places</text>
+<text x="1750" y="144" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1802" y="144" fill="#111" font-weight="600">id</text>
+<text x="2000" y="144" text-anchor="end" fill="#5c656d">int</text>
+<rect x="1741" y="150" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="164" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="164" fill="#111" font-weight="400">type</text>
+<text x="2000" y="164" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1750" y="184" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="184" fill="#111" font-weight="400">name</text>
+<text x="2000" y="184" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<rect x="1741" y="190" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="204" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="204" fill="#8a9299" font-weight="400">phone</text>
+<text x="2000" y="204" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1750" y="224" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="224" fill="#111" font-weight="400">latitude</text>
+<text x="2000" y="224" text-anchor="end" fill="#5c656d">float8</text>
+<rect x="1741" y="230" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="244" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="244" fill="#111" font-weight="400">longitude</text>
+<text x="2000" y="244" text-anchor="end" fill="#5c656d">float8</text>
+<text x="1750" y="264" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="264" fill="#111" font-weight="400">district</text>
+<text x="2000" y="264" text-anchor="end" fill="#5c656d">varchar(100)</text>
+<rect x="1741" y="270" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="284" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="284" fill="#8a9299" font-weight="400">landmark</text>
+<text x="2000" y="284" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<text x="1750" y="304" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="304" fill="#8a9299" font-weight="400">hours</text>
+<text x="2000" y="304" text-anchor="end" fill="#5c656d">varchar(100)</text>
+<rect x="1741" y="310" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="324" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="324" fill="#8a9299" font-weight="400">stocks</text>
+<text x="2000" y="324" text-anchor="end" fill="#5c656d">text</text>
+<text x="1750" y="344" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="344" fill="#111" font-weight="400">certified</text>
+<text x="2000" y="344" text-anchor="end" fill="#5c656d">bool</text>
+<rect x="1741" y="350" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="364" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="364" fill="#8a9299" font-weight="400">last_checked</text>
+<text x="2000" y="364" text-anchor="end" fill="#5c656d">date</text>
+<text x="1750" y="384" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="384" fill="#8a9299" font-weight="400">source</text>
+<text x="2000" y="384" text-anchor="end" fill="#5c656d">varchar(200)</text>
+<rect x="1741" y="390" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="404" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="404" fill="#111" font-weight="400">is_sample</text>
+<text x="2000" y="404" text-anchor="end" fill="#5c656d">bool</text>
+<text x="1750" y="424" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="424" fill="#8a9299" font-weight="400">location</text>
+<text x="2000" y="424" text-anchor="end" fill="#5c656d">geography(Point,4326)</text>
+</g>
+<g class="tbl"><rect x="1740" y="470" width="270" height="130" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1740 500 V476 a6 6 0 0 1 6 -6 H2004 a6 6 0 0 1 6 6 V500 Z" fill="#111"/>
+<text x="1752" y="490" font-size="14" font-weight="700" fill="#fff">reports</text>
+<text x="1750" y="514" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1802" y="514" fill="#111" font-weight="600">id</text>
+<text x="2000" y="514" text-anchor="end" fill="#5c656d">int</text>
+<rect x="1741" y="520" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="534" font-size="10" font-weight="700" fill="#e8251a">FK</text>
+<text x="1802" y="534" fill="#111" font-weight="400">place_id</text>
+<text x="2000" y="534" text-anchor="end" fill="#5c656d">int</text>
+<text x="1750" y="554" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="554" fill="#111" font-weight="400">message</text>
+<text x="2000" y="554" text-anchor="end" fill="#5c656d">text</text>
+<rect x="1741" y="560" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="574" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="574" fill="#111" font-weight="400">status</text>
+<text x="2000" y="574" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1750" y="594" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="594" fill="#111" font-weight="400">created_at</text>
+<text x="2000" y="594" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<g class="tbl"><rect x="1740" y="640" width="270" height="170" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1740 670 V646 a6 6 0 0 1 6 -6 H2004 a6 6 0 0 1 6 6 V670 Z" fill="#111"/>
+<text x="1752" y="660" font-size="14" font-weight="700" fill="#fff">model_versions</text>
+<text x="1750" y="684" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1802" y="684" fill="#111" font-weight="600">id</text>
+<text x="2000" y="684" text-anchor="end" fill="#5c656d">int</text>
+<rect x="1741" y="690" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="704" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="1802" y="704" fill="#111" font-weight="400">name</text>
+<text x="2000" y="704" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<text x="1750" y="724" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="1802" y="724" fill="#111" font-weight="400">version</text>
+<text x="2000" y="724" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<rect x="1741" y="730" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="744" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="744" fill="#111" font-weight="400">file</text>
+<text x="2000" y="744" text-anchor="end" fill="#5c656d">varchar(500)</text>
+<text x="1750" y="764" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="764" fill="#111" font-weight="400">sha256</text>
+<text x="2000" y="764" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<rect x="1741" y="770" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="784" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="784" fill="#111" font-weight="400">metrics</text>
+<text x="2000" y="784" text-anchor="end" fill="#5c656d">json</text>
+<text x="1750" y="804" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="804" fill="#111" font-weight="400">status</text>
+<text x="2000" y="804" text-anchor="end" fill="#5c656d">varchar(32)</text>
+</g>
+<g class="tbl"><rect x="1740" y="850" width="270" height="210" rx="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+<path d="M1740 880 V856 a6 6 0 0 1 6 -6 H2004 a6 6 0 0 1 6 6 V880 Z" fill="#111"/>
+<text x="1752" y="870" font-size="14" font-weight="700" fill="#fff">packs</text>
+<text x="1750" y="894" font-size="10" font-weight="700" fill="#e8251a">PK</text>
+<text x="1802" y="894" fill="#111" font-weight="600">id</text>
+<text x="2000" y="894" text-anchor="end" fill="#5c656d">int</text>
+<rect x="1741" y="900" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="914" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="1802" y="914" fill="#111" font-weight="400">kind</text>
+<text x="2000" y="914" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1750" y="934" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="1802" y="934" fill="#111" font-weight="400">name</text>
+<text x="2000" y="934" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<rect x="1741" y="940" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="954" font-size="10" font-weight="700" fill="#e8251a">UQ</text>
+<text x="1802" y="954" fill="#111" font-weight="400">version</text>
+<text x="2000" y="954" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1750" y="974" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="974" fill="#111" font-weight="400">file</text>
+<text x="2000" y="974" text-anchor="end" fill="#5c656d">varchar(500)</text>
+<rect x="1741" y="980" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="994" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="994" fill="#111" font-weight="400">sha256</text>
+<text x="2000" y="994" text-anchor="end" fill="#5c656d">varchar(64)</text>
+<text x="1750" y="1014" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="1014" fill="#111" font-weight="400">size_bytes</text>
+<text x="2000" y="1014" text-anchor="end" fill="#5c656d">bigint</text>
+<rect x="1741" y="1020" width="268" height="20" fill="#f3f5f6"/>
+<text x="1750" y="1034" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="1034" fill="#111" font-weight="400">min_app_version</text>
+<text x="2000" y="1034" text-anchor="end" fill="#5c656d">varchar(32)</text>
+<text x="1750" y="1054" font-size="10" font-weight="700" fill="#e8251a"></text>
+<text x="1802" y="1054" fill="#111" font-weight="400">published_at</text>
+<text x="2000" y="1054" text-anchor="end" fill="#5c656d">timestamptz</text>
+</g>
+<path d="M310 154.0 L322 160.0 M310 166.0 L322 160.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="327" cy="160.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M374 324.0 V336.0" stroke="#111" stroke-width="1.6"/><path d="M369 324.0 V336.0" stroke="#111" stroke-width="1.6"/>
+<path d="M310 344.0 L322 350.0 M310 356.0 L322 350.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="327" cy="350.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M374 324.0 V336.0" stroke="#111" stroke-width="1.6"/><path d="M369 324.0 V336.0" stroke="#111" stroke-width="1.6"/>
+<path d="M310 494.0 L322 500.0 M310 506.0 L322 500.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="327" cy="500.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M374 324.0 V336.0" stroke="#111" stroke-width="1.6"/><path d="M369 324.0 V336.0" stroke="#111" stroke-width="1.6"/>
+<path d="M310 684.0 L322 690.0 M310 696.0 L322 690.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="327" cy="690.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M374 324.0 V336.0" stroke="#111" stroke-width="1.6"/><path d="M369 324.0 V336.0" stroke="#111" stroke-width="1.6"/>
+<path d="M380 634.0 L368 640.0 M380 646.0 L368 640.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="363" cy="640.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M374 134.0 V146.0" stroke="#111" stroke-width="1.6"/><path d="M369 134.0 V146.0" stroke="#111" stroke-width="1.6"/>
+<path d="M380 384.0 L368 390.0 M380 396.0 L368 390.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="363" cy="390.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M374 134.0 V146.0" stroke="#111" stroke-width="1.6"/><path d="M369 134.0 V146.0" stroke="#111" stroke-width="1.6"/>
+<path d="M650 594.0 L662 600.0 M650 606.0 L662 600.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="667" cy="600.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M656 324.0 V336.0" stroke="#111" stroke-width="1.6"/><path d="M661 324.0 V336.0" stroke="#111" stroke-width="1.6"/>
+<path d="M650 614.0 L662 620.0 M650 626.0 L662 620.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="667" cy="620.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M714 134.0 V146.0" stroke="#111" stroke-width="1.6"/><circle cx="705" cy="140.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M720 634.0 L708 640.0 M720 646.0 L708 640.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="703" cy="640.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M656 324.0 V336.0" stroke="#111" stroke-width="1.6"/><path d="M661 324.0 V336.0" stroke="#111" stroke-width="1.6"/>
+<path d="M720 364.0 L708 370.0 M720 376.0 L708 370.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="703" cy="370.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M656 324.0 V336.0" stroke="#111" stroke-width="1.6"/><path d="M661 324.0 V336.0" stroke="#111" stroke-width="1.6"/>
+<path d="M720 154.0 L708 160.0 M720 166.0 L708 160.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="703" cy="160.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M656 324.0 V336.0" stroke="#111" stroke-width="1.6"/><path d="M661 324.0 V336.0" stroke="#111" stroke-width="1.6"/>
+<path d="M990 384.0 L1002 390.0 M990 396.0 L1002 390.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="1007" cy="390.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M996 134.0 V146.0" stroke="#111" stroke-width="1.6"/><circle cx="1005" cy="140.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M990 654.0 L1002 660.0 M990 666.0 L1002 660.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="1007" cy="660.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M996 344.0 V356.0" stroke="#111" stroke-width="1.6"/><path d="M1001 344.0 V356.0" stroke="#111" stroke-width="1.6"/>
+<path d="M990 674.0 L1002 680.0 M990 686.0 L1002 680.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="1007" cy="680.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M996 134.0 V146.0" stroke="#111" stroke-width="1.6"/><circle cx="1005" cy="140.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M1060 154.0 L1048 160.0 M1060 166.0 L1048 160.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="1043" cy="160.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M996 134.0 V146.0" stroke="#111" stroke-width="1.6"/><path d="M1001 134.0 V146.0" stroke="#111" stroke-width="1.6"/>
+<path d="M990 754.0 L1002 760.0 M990 766.0 L1002 760.0" stroke="#7a838b" stroke-width="1.4" fill="none"/><circle cx="1007" cy="760.0" r="4" fill="#fff" stroke="#7a838b" stroke-width="1.4"/>
+<path d="M1394 134.0 V146.0" stroke="#7a838b" stroke-width="1.6"/><circle cx="1385" cy="140.0" r="4" fill="#fff" stroke="#7a838b" stroke-width="1.4"/>
+<path d="M1400 654.0 L1388 660.0 M1400 666.0 L1388 660.0" stroke="#7a838b" stroke-width="1.4" fill="none"/><circle cx="1383" cy="660.0" r="4" fill="#fff" stroke="#7a838b" stroke-width="1.4"/>
+<path d="M1394 134.0 V146.0" stroke="#7a838b" stroke-width="1.6"/><circle cx="1385" cy="140.0" r="4" fill="#fff" stroke="#7a838b" stroke-width="1.4"/>
+<path d="M1400 344.0 L1388 350.0 M1400 356.0 L1388 350.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="1383" cy="350.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M1394 134.0 V146.0" stroke="#111" stroke-width="1.6"/><path d="M1389 134.0 V146.0" stroke="#111" stroke-width="1.6"/>
+<path d="M2010 524.0 L2022 530.0 M2010 536.0 L2022 530.0" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="2027" cy="530.0" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<path d="M2016 134.0 V146.0" stroke="#111" stroke-width="1.6"/><path d="M2021 134.0 V146.0" stroke="#111" stroke-width="1.6"/>
+<g class="legend"><rect x="1060" y="490" width="270" height="196" rx="6" fill="#fff" stroke="#c4cbd1"/>
+<text x="1074" y="516" font-size="14" font-weight="700" fill="#111">How to read it</text>
+<text x="1074" y="542" font-size="10" font-weight="700" fill="#e8251a">PK FK UQ</text>
+<text x="1156" y="542" fill="#111">primary, foreign, unique key</text>
+<text x="1074" y="566" font-size="10" font-weight="700" fill="#8a9299">grey name</text>
+<text x="1156" y="566" fill="#111">column can be null</text>
+<path d="M1074 598 H1140" stroke="#111" stroke-width="1.4"/><path d="M1074 592 L1062 598 M1074 604 L1062 598" stroke="#111" stroke-width="1.4" fill="none"/><circle cx="1057" cy="598" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M1134 592 V604" stroke="#111" stroke-width="1.6"/><path d="M1129 592 V604" stroke="#111" stroke-width="1.6"/>
+<text x="1156" y="602" fill="#111">foreign key: many to one</text>
+<path d="M1074 626 H1140" stroke="#111" stroke-width="1.4"/><path d="M1134 620 V632" stroke="#111" stroke-width="1.6"/><circle cx="1125" cy="626" r="4" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<text x="1156" y="630" fill="#111">circle: optional link</text>
+<path d="M1074 654 H1140" stroke="#7a838b" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1156" y="658" fill="#111">holds an id, no foreign key</text></g>
+</svg>

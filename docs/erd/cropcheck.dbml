@@ -1,0 +1,294 @@
+// CropCheck backend schema. Paste into https://dbdiagram.io to view or export.
+
+TableGroup "Organisations and billing" {
+  plans
+  tenants
+  api_keys
+  usage_counters
+  usage_events
+  diagnosis_log
+  upgrade_requests
+}
+
+TableGroup "Paid tier: workers and farmers" {
+  workers
+  worker_sessions
+  otp_codes
+  farmers
+  farmer_scans
+}
+
+TableGroup "Content and app updates" {
+  classes
+  advice
+  contributions
+  places
+  reports
+  model_versions
+  packs
+}
+
+Table advice {
+  id integer [pk, increment, not null]
+  class_id varchar(64) [not null]
+  language varchar(8) [not null]
+  steps_now json [not null]
+  prevention json [not null]
+  do_not json [not null]
+  safety json [not null]
+  review_status varchar(32) [not null, note: 'unreviewed | reviewed']
+  reviewer varchar(200)
+  reviewed_at timestamptz
+  indexes {
+    (class_id, language) [unique]
+  }
+  Note: 'Advice for each class in each language, with its review status.'
+}
+
+Table api_keys {
+  id integer [pk, increment, not null]
+  tenant_id integer [not null]
+  key_hash varchar(64) [not null, unique, note: 'SHA-256; the key itself is never stored']
+  prefix varchar(16) [not null]
+  status varchar(32) [not null, note: 'active | revoked']
+  created_at timestamptz [not null, default: `now()`]
+  last_used_at timestamptz
+  Note: 'Hashed partner API keys. Only the prefix is shown to staff.'
+}
+
+Table classes {
+  id varchar(64) [pk, not null]
+  crop varchar(32) [not null, note: 'cassava | maize']
+  kind varchar(32) [not null, note: 'disease | pest | healthy']
+  name varchar(200) [not null]
+  technical_name varchar(200)
+  referral_type varchar(32) [note: 'dealer | clean_cuttings | extension_office']
+  Note: 'Diseases, pests and healthy states per crop, with text ids.'
+}
+
+Table contributions {
+  id integer [pk, increment, not null]
+  consent_version varchar(32) [not null]
+  crop varchar(32) [not null, note: 'cassava | maize']
+  predicted_class varchar(64) [note: 'Holds a classes.id (no foreign key)']
+  file varchar(500) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Photos people chose to share for training, with the consent version.'
+}
+
+Table diagnosis_log {
+  id bigint [pk, increment, not null]
+  tenant_id integer [not null]
+  crop varchar(32) [not null, note: 'cassava | maize']
+  verdict varchar(32) [not null]
+  model_version varchar(32) [not null, note: 'Model version string']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Partner diagnosis results. Holds no images and no coordinates, by design.'
+}
+
+Table farmer_scans {
+  id integer [pk, increment, not null]
+  tenant_id integer [not null]
+  farmer_id integer [not null]
+  worker_id integer
+  client_id varchar(64) [not null, note: 'Id from the phone; unique per tenant']
+  crop varchar(32) [not null, note: 'cassava | maize']
+  verdict varchar(32) [not null]
+  primary_class varchar(64) [note: 'Holds a classes.id (no foreign key)']
+  findings json [not null]
+  model_version varchar(32) [not null, note: 'Model version string']
+  scanned_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (tenant_id, client_id) [unique]
+    (tenant_id, scanned_at) [name: 'ix_farmer_scans_tenant_scanned']
+  }
+  Note: 'Diagnosis results synced from the app. No photos and no coordinates.'
+}
+
+Table farmers {
+  id integer [pk, increment, not null]
+  tenant_id integer [not null]
+  created_by integer
+  name varchar(200) [not null]
+  phone varchar(16)
+  village varchar(120)
+  district varchar(100)
+  notes text
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    (tenant_id, name) [name: 'ix_farmers_tenant_name']
+  }
+  Note: 'Farmers recorded by a tenant\'s workers.'
+}
+
+Table model_versions {
+  id integer [pk, increment, not null]
+  name varchar(64) [not null]
+  version varchar(32) [not null]
+  file varchar(500) [not null]
+  sha256 varchar(64) [not null]
+  metrics json [not null]
+  status varchar(32) [not null, note: 'draft | live | retired']
+  indexes {
+    (name, version) [unique]
+  }
+  Note: 'Trained model files with their checksum and metrics.'
+}
+
+Table otp_codes {
+  id integer [pk, increment, not null]
+  phone varchar(16) [not null]
+  code_hash varchar(64) [not null]
+  attempts integer [not null]
+  expires_at timestamptz [not null]
+  consumed_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (phone, created_at) [name: 'ix_otp_codes_phone_created']
+  }
+  Note: 'Hashed 6-digit sign-in codes, keyed by phone number rather than worker.'
+}
+
+Table packs {
+  id integer [pk, increment, not null]
+  kind varchar(32) [not null, note: 'content | model']
+  name varchar(64) [not null]
+  version varchar(32) [not null]
+  file varchar(500) [not null]
+  sha256 varchar(64) [not null]
+  size_bytes bigint [not null]
+  min_app_version varchar(32) [not null]
+  published_at timestamptz [not null, default: `now()`]
+  indexes {
+    (kind, name, version) [unique]
+  }
+  Note: 'Content and model packs that phones download.'
+}
+
+Table places {
+  id integer [pk, increment, not null]
+  type varchar(32) [not null, note: 'dealer | clean_cuttings | extension_office']
+  name varchar(200) [not null]
+  phone varchar(32)
+  latitude float8 [not null]
+  longitude float8 [not null]
+  district varchar(100) [not null]
+  landmark varchar(200)
+  hours varchar(100)
+  stocks text
+  certified boolean [not null]
+  last_checked date
+  source varchar(200)
+  is_sample boolean [not null]
+  location geography [note: 'Generated from longitude/latitude, GiST index']
+  Note: 'Help locations: dealers, clean-cutting sources and extension offices.'
+}
+
+Table plans {
+  id integer [pk, increment, not null]
+  name varchar(64) [not null, unique]
+  monthly_quota integer [not null]
+  rate_limit_per_minute integer [not null]
+  features json [not null, note: 'e.g. worker_tools, white_label']
+  price_ugx integer [not null, default: `0`]
+  Note: 'Subscription plans: monthly quota, rate limit, price in UGX and feature flags.'
+}
+
+Table reports {
+  id integer [pk, increment, not null]
+  place_id integer [not null]
+  message text [not null]
+  status varchar(32) [not null, note: 'open | resolved']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Reports from app users about a place\'s details.'
+}
+
+Table tenants {
+  id integer [pk, increment, not null]
+  name varchar(200) [not null]
+  slug varchar(64) [not null, unique]
+  plan_id integer [not null]
+  is_active boolean [not null]
+  logo_url varchar(500)
+  primary_color varchar(16)
+  support_phone varchar(32)
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Partner organisations. API keys, workers, farmers and usage all belong to one.'
+}
+
+Table upgrade_requests {
+  id integer [pk, increment, not null]
+  tenant_id integer [not null]
+  requested_by integer
+  plan_id integer [not null]
+  payment_reference varchar(100) [not null]
+  payer_phone varchar(16) [not null]
+  status varchar(32) [not null, note: 'pending | approved | rejected']
+  staff_note text
+  created_at timestamptz [not null, default: `now()`]
+  decided_at timestamptz
+  Note: 'Plan upgrades paid by mobile money, which staff approve or reject.'
+}
+
+Table usage_counters {
+  tenant_id integer [not null]
+  bucket varchar(32) [not null, note: 'month:YYYY-MM or minute:… window']
+  count integer [not null]
+  indexes {
+    (tenant_id, bucket) [pk]
+  }
+  Note: 'Request counts per tenant per month or minute, for quotas and rate limits.'
+}
+
+Table usage_events {
+  id bigint [pk, increment, not null]
+  tenant_id integer [not null]
+  endpoint varchar(200) [not null]
+  status integer [not null]
+  latency_ms integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (tenant_id, created_at) [name: 'ix_usage_events_tenant_created']
+  }
+  Note: 'One row per partner API request: endpoint, status and latency.'
+}
+
+Table worker_sessions {
+  id integer [pk, increment, not null]
+  worker_id integer [not null]
+  token_hash varchar(64) [not null, unique]
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Hashed sign-in tokens for workers.'
+}
+
+Table workers {
+  id integer [pk, increment, not null]
+  tenant_id integer [not null]
+  phone varchar(16) [not null, unique]
+  name varchar(200) [not null]
+  role varchar(32) [not null, note: 'worker | admin']
+  is_active boolean [not null]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Paid-tier users, such as extension workers, who sign in by phone.'
+}
+
+Ref: advice.class_id > classes.id [delete: cascade]
+Ref: api_keys.tenant_id > tenants.id [delete: cascade]
+Ref: diagnosis_log.tenant_id > tenants.id [delete: cascade]
+Ref: farmer_scans.farmer_id > farmers.id [delete: cascade]
+Ref: farmer_scans.tenant_id > tenants.id [delete: cascade]
+Ref: farmer_scans.worker_id > workers.id [delete: set null]
+Ref: farmers.created_by > workers.id [delete: set null]
+Ref: farmers.tenant_id > tenants.id [delete: cascade]
+Ref: reports.place_id > places.id [delete: cascade]
+Ref: tenants.plan_id > plans.id
+Ref: upgrade_requests.plan_id > plans.id
+Ref: upgrade_requests.requested_by > workers.id [delete: set null]
+Ref: upgrade_requests.tenant_id > tenants.id [delete: cascade]
+Ref: usage_counters.tenant_id > tenants.id [delete: cascade]
+Ref: usage_events.tenant_id > tenants.id [delete: cascade]
+Ref: worker_sessions.worker_id > workers.id [delete: cascade]
+Ref: workers.tenant_id > tenants.id [delete: cascade]

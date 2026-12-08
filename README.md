@@ -55,11 +55,12 @@ The app expects model assets under `app/assets/models/` (gate, cassava, and maiz
 
 ## Run the backend
 
-The backend uses Docker Compose to start the API and a PostgreSQL/PostGIS database.
+The backend uses Docker Compose to start the API, which connects to a PostgreSQL server with PostGIS running on the host machine.
 
 ### Requirements
 
 - Docker and Docker Compose
+- PostgreSQL with the PostGIS extension, with a `crop` role and database (see [`backend/README.md`](backend/README.md#run))
 - Copy the example environment file and replace the example credentials/secrets
 
 ```bash

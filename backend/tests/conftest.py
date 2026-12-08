@@ -7,7 +7,7 @@ _files = tempfile.mkdtemp(prefix="crop-tests-")
 
 os.environ.update(
     DATABASE_URL=os.environ.get(
-        "TEST_DATABASE_URL", "postgresql+psycopg://crop_tester:test-only@127.0.0.1:5544/crop_test"
+        "TEST_DATABASE_URL", "postgresql+psycopg://crop_tester:test-only@127.0.0.1:5432/crop_test"
     ),
     ADMIN_USERNAME="staff",
     ADMIN_PASSWORD="test-password",

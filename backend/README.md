@@ -4,6 +4,16 @@ FastAPI service with PostgreSQL and PostGIS. It provides the partner API, the ph
 
 ## Run
 
+The API runs in Docker and uses a PostgreSQL server with PostGIS on the host machine, which it reaches through `host.docker.internal`. Create its role and database once, as a superuser, replacing the password:
+
+```bash
+psql -h 127.0.0.1 -U postgres -c "CREATE ROLE crop LOGIN PASSWORD 'change-me'"
+psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE crop OWNER crop"
+psql -h 127.0.0.1 -U postgres -d crop -c "CREATE EXTENSION postgis"
+```
+
+Then put the same password in `.env` as `DB_PASSWORD` and in `DATABASE_URL`, and start the API. It runs the migrations when it starts.
+
 ```bash
 cp .env.example .env        # then replace every value
 docker compose up -d --build
@@ -29,15 +39,16 @@ Run inside the `api` container with `python -m app.cli`:
 
 ## Test
 
-The tests need the database container, a `crop_test` database with PostGIS, and a `crop_tester` role.
+The tests need a `crop_test` database with PostGIS and a `crop_tester` role on the local PostgreSQL server. Create them once as a superuser:
 
 ```bash
-docker compose up -d db
-docker compose exec db psql -U crop -d crop -c "CREATE DATABASE crop_test"
-docker compose exec db psql -U crop -d crop -c "CREATE ROLE crop_tester LOGIN PASSWORD 'test-only' SUPERUSER"
-docker compose exec db psql -U crop -d crop_test -c "CREATE EXTENSION postgis"
+psql -h 127.0.0.1 -U postgres -c "CREATE ROLE crop_tester LOGIN PASSWORD 'test-only' SUPERUSER"
+psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE crop_test OWNER crop_tester"
+psql -h 127.0.0.1 -U postgres -d crop_test -c "CREATE EXTENSION postgis"
 env -u PYTHONPATH uv run pytest
 ```
+
+The tests connect to `127.0.0.1:5432` by default. Set `TEST_DATABASE_URL` to use another server.
 
 `env -u PYTHONPATH` is only needed on machines where ROS adds its packages to the Python path.
 
